@@ -2,7 +2,7 @@
 
 A browser-based study library for RVHS Anatomy & Physiology students. Practice identifying structures on unlabeled diagrams and interactive 3D models, check answers, and revisit topics that need more work. The site emphasizes active recall: multiple choice helps with recognition, while free response asks students to name a structure without answer choices.
 
-The current library is **version 1.4.2**, with **12 quizzes across four units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
+The current library is **version 1.5.0**, with **14 quizzes across five units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
 
 ## Quiz library
 
@@ -20,8 +20,10 @@ The current library is **version 1.4.2**, with **12 quizzes across four units**.
 | 4 · Muscular system | [Muscle Fiber Details](muscular-system-quiz/fiber-details/) | 13 | Membranes, triad, organelles, and contractile structures |
 | 4 · Muscular system | [Sarcomere and Filaments](muscular-system-quiz/sarcomere/) | 10 | Sarcomere boundaries, bands, zones, and filaments |
 | 4 · Muscular system | [Muscular System 3D](muscular-system-3d-quiz/) | 25 | Whole-muscle targets with bilateral highlighting and anatomical context |
+| 5 · Cardiovascular system | [Heart Anatomy](cardiovascular-system-quiz/heart-anatomy/) | 13 | Heart chambers, valves, and great vessels |
+| 5 · Cardiovascular system | [Cardiac Conduction](cardiovascular-system-quiz/cardiac-conduction/) | 7 | Electrical conduction nodes, bundles, and fibers |
 
-Every quiz supports randomized multiple choice and free response, answer feedback, scoring, and keyboard controls. The brain, limbic, skeletal, long-bone, and muscular quizzes also explain structures after answers. The skeletal, long-bone, and muscular quizzes offer missed-structure practice. Both 3D viewers support exploration, targeted views, and optional saved sessions.
+Every quiz supports randomized multiple choice and free response, answer feedback, scoring, and keyboard controls. The brain, limbic, skeletal, long-bone, muscular, and cardiovascular quizzes also explain structures after answers. The skeletal, long-bone, muscular, and cardiovascular quizzes offer missed-structure practice. Both 3D viewers support exploration, targeted views, and optional saved sessions.
 
 ## Run locally
 
@@ -51,7 +53,7 @@ Keep the quiz folders and `assets/` in their existing relative positions. The mu
 Run the existing diagram and skeletal-model checks from the repository root with Node.js:
 
 ```sh
-node --test long-bone-quiz/core.test.mjs muscular-system-quiz/core.test.mjs skeletal-system-quiz/model.test.mjs
+node --test long-bone-quiz/core.test.mjs muscular-system-quiz/core.test.mjs cardiovascular-system-quiz/data.test.mjs skeletal-system-quiz/model.test.mjs
 ```
 
 Run the muscular 3D model, answer, scoring, and session checks separately:
@@ -67,6 +69,14 @@ These checks cover question sets, diagram targets, answer aliases, randomized ch
 This history uses the repository's GitHub commits, merged pull requests, and [homepage patch notes](index.html#patch-notes). The repository has no formal GitHub Releases or version tags. Dates below identify when the corresponding changes first reached `main`, using **America/Denver** time; they are not independently verified deployment or chat dates. Follow-up work kept under an existing version is described within that version. Each entry links to its supporting GitHub record.
 
 GitHub history supplies the three previously missing dates and corrects five dates from the older homepage notes: 1.2.1 to September 21, 1.3.0 to October 1, 1.3.3 to October 2, and 1.3.4–1.3.5 to October 3, 2026. Early versions originally appeared as 1.0, 1.1, 2.0, 2.1, 2.2, and 3.0; the [October 1 numbering change](https://github.com/notalex47/rvhsa-p/commit/30d9a52809ad65c5be156b956cbfa465f0eacb32) renamed those same releases to 1.1.0, 1.1.1, 1.2.0, 1.2.1, 1.2.2, and 1.3.0. The dates follow the original changes, rather than the later renaming.
+
+### 1.5.0 · Cardiovascular System Unit
+
+- Add blue-themed Unit 5 with Heart Anatomy (13 structures) and Cardiac Conduction (7 structures), using unlabeled illustrations based on the supplied references.
+- Reuse the diagram quiz engine for multiple choice, free response, arrow targets, zoom, answer explanations, and missed-structure practice.
+- Display “Bicuspid valve” as the answer and also accept “mitral valve” in free response.
+
+[Homepage patch note](index.html#version-1-5-0)
 
 ### 1.4.2 · November 16, 2026 · Precise Muscle Diagram Pointers & Zoom
 
