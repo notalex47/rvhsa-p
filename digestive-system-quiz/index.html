@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b67">
+  <title>Digestive System Quiz</title>
+  <link rel="stylesheet" href="../assets/diagram-quiz/style.css">
+  <link rel="stylesheet" href="../assets/styles/site.css?v=1.0.1">
+  <link rel="stylesheet" href="../assets/styles/quiz-interactions.css">
+  <link rel="stylesheet" href="style.css?v=1.5.1">
+</head>
+<body class="digestive-quiz">
+  <header class="site-header">
+    <div class="quiz-header">
+      <nav class="quiz-header-nav" aria-label="Quiz navigation">
+        <a class="quiz-brand" href="../">RVHS Anatomy &amp; Physiology</a>
+        <span class="quiz-breadcrumb">Unit 6 · Digestive System · v1.5.1</span>
+        <a class="all-quizzes-link" href="../#unit-6">All quizzes</a>
+      </nav>
+      <div class="quiz-heading-row">
+        <div class="quiz-heading">
+          <h1>Digestive System Quiz</h1>
+          <p class="header-sub">Identify digestive organs and their parts, from the mouth to the anal canal.</p>
+        </div>
+        <div id="scoreChip" class="score-chip hidden" aria-label="Current score">0</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="menuScreen" class="card menu-card">
+      <h2 id="menuTitle" tabindex="-1">Choose a game mode</h2>
+      <p class="muted">All 26 targets are reshuffled every time.</p>
+      <div class="mode-grid">
+        <button id="mcModeButton" class="rounded-button mode-button mc" type="button">
+          <span class="key-badge" aria-hidden="true">MCQ</span>
+          <span><span class="mode-title">Multiple Choice</span><span class="mode-desc">Choose one of four related anatomical structures.</span></span>
+        </button>
+        <button id="freeModeButton" class="rounded-button mode-button free" type="button">
+          <span class="key-badge" aria-hidden="true">FRQ</span>
+          <span><span class="mode-title">Free Response</span><span class="mode-desc">Type the name of the marked structure.</span></span>
+        </button>
+      </div>
+      <div class="features">26 targets · explanations · missed-item practice</div>
+    </section>
+
+    <section id="quizScreen" class="hidden" aria-labelledby="questionTitle">
+      <div class="quiz-meta"><span id="questionCount">QUESTION 1 OF 26</span><span id="categoryLabel">DIGESTIVE SYSTEM</span><span id="modeLabel" class="mode-label">Multiple choice</span></div>
+      <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+      <div class="card quiz-card">
+        <div class="question-heading">
+          <h2 id="questionTitle">Which structure is marked?</h2>
+          <p id="questionInstruction" class="muted">Identify the structure at the orange arrow tip. Use zoom for small details.</p>
+        </div>
+        <div class="question-layout">
+          <div class="diagram-column">
+            <div class="diagram-tools" role="group" aria-label="Diagram zoom">
+              <button id="zoomOut" class="rounded-button" type="button" aria-label="Zoom out of diagram" disabled>−</button>
+              <output id="zoomLabel" aria-live="polite" aria-label="Diagram zoom level">1×</output>
+              <button id="zoomIn" class="rounded-button" type="button" aria-label="Zoom into diagram">+</button>
+              <button id="resetView" class="rounded-button" type="button">Reset view</button>
+            </div>
+            <div class="diagram-panel" tabindex="0" aria-label="Digestive system diagram. Scroll horizontally or vertically when zoomed.">
+              <div class="diagram-wrap">
+                <img src="images/digestive-anatomy.webp" alt="Cutaway of the head and torso with digestive structures shown in their anatomical positions." draggable="false" width="1180" height="1560">
+                <svg id="regionBracket" class="region-bracket hidden" viewBox="0 0 590 780" aria-hidden="true"><path class="marker-halo"></path><path id="bracketPath"></path></svg>
+                <svg id="targetPointer" class="target-pointer" viewBox="0 0 590 780" aria-hidden="true">
+                  <path class="pointer-stem-halo"></path><path class="pointer-head-halo"></path>
+                  <path id="pointerStem"></path><path id="pointerHead"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="answer-panel">
+            <div id="mcAnswers" class="answers" aria-label="Answer choices"></div>
+            <form id="freeForm" class="free-row hidden" autocomplete="off">
+              <label class="screen-reader-only" for="freeAnswer">Your answer</label>
+              <input spellcheck="false" autocapitalize="none" id="freeAnswer" type="text" inputmode="text" enterkeyhint="done" placeholder="Type a short anatomical name" aria-describedby="feedback">
+              <button id="submitButton" class="rounded-button submit-button" type="submit">Submit ↵</button>
+            </form>
+            <div id="feedback" class="feedback" aria-live="polite"></div>
+            <div id="structureBlurb" class="structure-blurb" aria-live="polite" aria-atomic="true"></div>
+            <div class="nav-row">
+              <button id="changeModeButton" class="rounded-button" type="button">Change Mode</button>
+              <button id="nextButton" class="rounded-button next-button" type="button" disabled>Next Question ↵</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsScreen" class="card results-card hidden" aria-labelledby="resultsTitle">
+      <h2 id="resultsTitle" tabindex="-1">Quiz Complete</h2>
+      <div id="percentScore" class="score-big">0%</div>
+      <p id="rawScore" style="font-weight:800;font-size:1.2rem;margin-bottom:5px"></p>
+      <p id="resultMessage" class="muted"></p>
+      <div class="results-actions">
+        <button id="practiceMissedButton" class="rounded-button practice-missed" type="button">Practice missed items</button>
+        <button id="playAgainButton" class="rounded-button play-again" type="button">Shuffle &amp; Play Again ↵</button>
+        <button id="resultsModeButton" class="rounded-button" type="button">Change Mode</button>
+        <a class="quiz-library-action" href="../#unit-6">Return to quiz library</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.mjs?v=1.5.1"></script>
+</body>
+</html>

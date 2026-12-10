@@ -13,6 +13,8 @@ export function initDiagramQuiz(quiz, resultMessages) {
     questionCount: document.getElementById("questionCount"),
     modeLabel: document.getElementById("modeLabel"),
     categoryLabel: document.getElementById("categoryLabel"),
+    questionTitle: document.getElementById("questionTitle"),
+    questionInstruction: document.getElementById("questionInstruction"),
     progressFill: document.getElementById("progressFill"),
     targetPointer: document.getElementById("targetPointer"),
     pointerStem: document.getElementById("pointerStem"),
@@ -109,6 +111,11 @@ export function initDiagramQuiz(quiz, resultMessages) {
     els.questionCount.textContent = `QUESTION ${index + 1} OF ${deck.length}`;
     els.modeLabel.textContent = mode === "mc" ? "Multiple choice" : "Free response";
     els.categoryLabel.textContent = q.category;
+    if (quiz.getQuestionPrompt) {
+      const { title, instruction } = quiz.getQuestionPrompt(q);
+      els.questionTitle.textContent = title;
+      els.questionInstruction.textContent = instruction;
+    }
     els.progressFill.style.width = `${((index + 1) / deck.length) * 100}%`;
     els.scoreChip.textContent = index ? `${score}/${index}` : "0";
     els.targetPointer.classList.toggle("hidden", !!q.marker);

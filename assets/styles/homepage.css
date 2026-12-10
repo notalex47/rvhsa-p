@@ -55,6 +55,10 @@
 .unit-theme-3 { --unit-color: #815c20; --unit-soft: #fff6e8; --unit-border: #ead6b5; }
 .unit-theme-4 { --unit-color: #a42d53; --unit-soft: #fceaf0; --unit-border: #edbac9; }
 .unit-theme-5 { --unit-color: #1d5fa8; --unit-soft: #e9f3ff; --unit-border: #b5d4f3; }
+.unit-theme-6 { --unit-color: #a84b0e; --unit-soft: #fff0e3; --unit-border: #f0c49d; }
+.unit-theme-6 .quiz-grid { grid-template-columns: 1fr; }
+.unit-theme-6 .quiz-link { align-self: flex-start; background: var(--unit-color); }
+.unit-theme-6 .quiz-link:hover { background: #863a08; }
 .unit-jump { display: flex; align-items: center; gap: 12px; padding: 17px; background: white; border: 1px solid var(--unit-border); border-radius: 13px; text-decoration: none; transition: background-color 140ms ease; }
 .unit-jump:hover { background: var(--unit-soft); }
 .jump-number, .unit-number { flex-shrink: 0; display: grid; place-items: center; background: var(--unit-soft); color: var(--unit-color); border: 1px solid var(--unit-border); border-radius: 10px; font-weight: 800; font-size: .85rem; width: 40px; height: 42px; }
@@ -97,9 +101,7 @@
 .patch-history[open] > summary { margin-bottom: 10px; }
 .study-home footer { width: min(1120px, 100%); margin: auto; padding: 0 24px 30px; color: var(--muted); font-size: .75rem; text-align: center; }
 @media (min-width: 951px) {
-  .unit-jumps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .unit-jump { padding: 13px; gap: 9px; }
-  .jump-arrow { display: none; }
+  .unit-jumps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 850px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
