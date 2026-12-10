@@ -1,0 +1,32 @@
+.digestive-quiz {
+  --digestive-accent: #a84b0e;
+}
+
+/* Keep the full intestinal outline in view at 1× on short screens. */
+.digestive-quiz .diagram-column {
+  width: 100%;
+  max-width: calc((min(65vh, 680px) - 12px) * 2);
+  margin-inline: auto;
+}
+
+.digestive-quiz .quiz-breadcrumb {
+  color: #ffe0c4;
+}
+
+.digestive-quiz #categoryLabel {
+  color: var(--digestive-accent);
+}
+
+.digestive-quiz .target-pointer :is(#pointerStem, #pointerHead),
+.digestive-quiz #bracketPath {
+  stroke: var(--digestive-accent);
+  stroke-width: 2;
+}
+
+.digestive-quiz #bracketPath {
+  fill: rgb(247 146 60 / 23%);
+}
+
+.digestive-quiz .region-bracket .marker-halo {
+  stroke-width: 4;
+}
