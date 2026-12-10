@@ -332,7 +332,7 @@
 main { width: min(1280px, 100%); }
 .question-layout { grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 22px; }
 .diagram-panel { padding: 6px; overflow: auto; justify-content: flex-start; border-color: var(--color-border); }
-.diagram-wrap { width: 100%; min-width: 520px; flex: 0 0 auto; }
+.diagram-wrap { width: 100%; flex: 0 0 auto; }
 .diagram-wrap img { height: auto; }
 .region-bracket path { stroke: var(--brand-blue); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .region-bracket .marker-halo { stroke: white; stroke-width: 3; }
