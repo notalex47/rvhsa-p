@@ -1,0 +1,129 @@
+// Store each quiz separately so activity in one quiz cannot overwrite another.
+const PREFIX = 'rvhs-study-v1:';
+export const preferenceKey = PREFIX + 'enabled';
+
+export const legacySessions = {
+  'skeletal-system-quiz': { session: 'rvhs-skeletal-session-v1', preferences: 'rvhs-skeletal-preferences-v1' },
+  'muscular-system-3d-quiz': { session: 'rvhs-muscular-session-v1', preferences: 'rvhs-muscular-preferences-v1' }
+};
+
+export function mastered({ correct, attempts }) {
+  return correct >= 2 && correct * 4 >= attempts * 3;
+}
+
+export function accuracy({ correct, attempts }) {
+  return attempts ? Math.floor(correct * 100 / attempts) : 0;
+}
+
+export function reviewOrder(stats) {
+  return Object.entries(stats)
+    .filter(([, result]) => result.correct < result.attempts && !mastered(result))
+    .sort(([idA, a], [idB, b]) =>
+      a.correct / a.attempts - b.correct / b.attempts || a.lastAnswered - b.lastAnswered || idA.localeCompare(idB))
+    .map(([id]) => id);
+}
+
+export function newRunId() {
+  return globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+export function createStudyStore(getStorage = () => globalThis.localStorage, now = Date.now) {
+  function read(key) {
+    try { return JSON.parse(getStorage().getItem(key)); }
+    catch { return null; }
+  }
+
+  function write(key, value) {
+    try {
+      getStorage().setItem(key, JSON.stringify(value));
+      return true;
+    } catch { return false; }
+  }
+
+  const keyFor = quizId => PREFIX + 'quiz:' + quizId;
+  const enabled = () => read(preferenceKey) === true;
+  const setEnabled = value => write(preferenceKey, value);
+
+  function get(quizId) {
+    const data = read(keyFor(quizId));
+    if (data?.version !== 1) return { session: null, stats: {} };
+    const stats = Object.fromEntries(Object.entries(data.stats ?? {}).filter(([, result]) =>
+      Number.isSafeInteger(result?.attempts) && result.attempts > 0 &&
+      Number.isSafeInteger(result.correct) && result.correct >= 0 && result.correct <= result.attempts &&
+      Number.isFinite(result.lastAnswered) && typeof result.label === 'string'));
+    return { session: data.session ?? null, stats };
+  }
+
+  function save(quizId, session, { start = false, outcome } = {}) {
+    if (!enabled()) return false;
+    const data = get(quizId);
+    const prior = data.session;
+    if (!start) {
+      if (prior?.runId !== session.runId || prior.index > session.index) return false;
+      if (prior.index === session.index && prior.answered) return session.answered;
+    }
+    const newAnswer = prior?.runId === session.runId
+      ? prior.index === session.index && !prior.answered
+      : start;
+    if (outcome && newAnswer && session.answered && session.deck[session.index] === outcome.id) {
+      const previous = Object.hasOwn(data.stats, outcome.id) ? data.stats[outcome.id] : null;
+      data.stats = {
+        ...data.stats,
+        [outcome.id]: {
+          label: outcome.label,
+          attempts: (previous?.attempts ?? 0) + 1,
+          correct: (previous?.correct ?? 0) + Number(outcome.correct),
+          lastAnswered: now()
+        }
+      };
+    }
+    return write(keyFor(quizId), { version: 1, ...data, session: { ...session, updatedAt: now() } });
+  }
+
+  function clearSession(quizId, runId) {
+    const data = get(quizId);
+    if (data.session && (!runId || data.session.runId === runId)) {
+      return write(keyFor(quizId), { version: 1, ...data, session: null });
+    }
+    return true;
+  }
+
+  function getLegacySession(quizId) {
+    const keys = legacySessions[quizId];
+    if (!keys || read(keys.preferences)?.remember !== true) return null;
+    const session = read(keys.session);
+    return session?.schema === 1 ? session : null;
+  }
+
+  function clearAll() {
+    try {
+      const storage = getStorage();
+      const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+      const legacyKeys = Object.values(legacySessions).map(entry => entry.session);
+      for (const key of keys) {
+        if (key?.startsWith(PREFIX + 'quiz:') || legacyKeys.includes(key)) storage.removeItem(key);
+      }
+      return true;
+    } catch { return false; }
+  }
+
+  return { enabled, setEnabled, get, save, clearSession, clearAll, getLegacySession };
+}
+
+export const study = createStudyStore();
+
+export function studyAction() {
+  return new URLSearchParams(location.search).get('study');
+}
+
+export function exitStudyAction() {
+  const url = new URL(location.href);
+  url.searchParams.delete('study');
+  history.replaceState(history.state, '', url);
+}
+
+export function studyReviewPool(quizId, questions) {
+  if (!study.enabled()) return [];
+  const byId = new Map(questions.map(question => [question.id, question]));
+  return reviewOrder(study.get(quizId).stats).map(id => byId.get(id)).filter(Boolean);
+}

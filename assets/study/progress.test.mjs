@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createStudyStore, accuracy, mastered, reviewOrder, legacySessions } from './progress.mjs';
+import { restoreDiagramSession } from '../diagram-quiz/session.mjs';
+
+const quiz = 'anatomy-regions-quiz';
+const firstId = 'femoral_anterior';
+const otherId = 'femoral_posterior';
+const initial = { runId: 'run', deck: [firstId, otherId], index: 0, answered: false };
+function memoryStore() {
+  const entries = new Map();
+  const storage = {
+    get length() { return entries.size; },
+    key: index => [...entries.keys()][index],
+    getItem: key => entries.get(key) ?? null,
+    setItem: (key, value) => entries.set(key, value),
+    removeItem: key => entries.delete(key)
+  };
+  let time = 0;
+  return { storage, store: createStudyStore(() => storage, () => ++time) };
+}
+
+test('mastery requires at least two correct answers and the exact accuracy cutoff', () => {
+  for (const [correct, attempts, expected] of [
+    [0, 0, false], [1, 1, false], [2, 2, true], [2, 3, false], [3, 4, true], [3, 5, false], [749, 1000, false]
+  ]) assert.equal(mastered({ correct, attempts }), expected, `${correct}/${attempts}`);
+  assert.equal(accuracy({ correct: 749, attempts: 1000 }), 74);
+});
+
+test('review sorts by lowest accuracy and then least recently practiced', () => {
+  const stats = {
+    mastered: { correct: 3, attempts: 4, lastAnswered: 1 },
+    neverMissed: { correct: 1, attempts: 1, lastAnswered: 2 },
+    oldestTie: { correct: 1, attempts: 3, lastAnswered: 4 },
+    newestTie: { correct: 2, attempts: 6, lastAnswered: 6 },
+    lowest: { correct: 0, attempts: 2, lastAnswered: 9 }
+  };
+  assert.deepEqual(reviewOrder(stats), ['lowest', 'oldestTie', 'newestTie']);
+});
+
+test('every question is recorded once and duplicate labels have separate histories', () => {
+  const { store } = memoryStore();
+  const first = { id: firstId, correct: false, label: 'Femoral (anterior view)' };
+  const second = { id: otherId, correct: true, label: 'Femoral (posterior view)' };
+  const answered = { ...initial, answered: true, answers: [{ correct: false }] };
+  assert.equal(store.save(quiz, initial, { start: true }), false);
+  assert.equal(store.setEnabled(true), true);
+  assert.equal(store.save(quiz, initial, { start: true }), true);
+  store.save(quiz, answered, { outcome: first });
+  store.save(quiz, { ...answered, answers: [{ correct: true }] }, { outcome: { ...first, correct: true } });
+  assert.deepEqual(store.get(quiz).session.answers, answered.answers);
+  assert.equal(store.get(quiz).stats[firstId].attempts, 1);
+  const advanced = { ...answered, index: 1, answered: false };
+  store.save(quiz, advanced);
+  store.save(quiz, { ...advanced, answered: true }, { outcome: second });
+  assert.equal(store.get(quiz).stats[otherId].correct, 1);
+  assert.deepEqual(reviewOrder(store.get(quiz).stats), [firstId]);
+  store.clearSession(quiz, initial.runId);
+  assert.equal(store.get(quiz).session, null);
+  assert.equal(store.get(quiz).stats[firstId].attempts, 1);
+});
+
+test('stale sessions cannot overwrite a newer run, and clear preserves settings', () => {
+  const { storage, store } = memoryStore();
+  store.setEnabled(true);
+  store.save(quiz, initial, { start: true });
+  const current = { ...initial, runId: 'new' };
+  store.save(quiz, current, { start: true });
+  assert.equal(store.save(quiz, { ...initial, index: 1 }), false);
+  store.clearSession(quiz, initial.runId);
+  assert.equal(store.get(quiz).session.runId, 'new');
+  const legacy = legacySessions['skeletal-system-quiz'];
+  storage.setItem(legacy.preferences, JSON.stringify({ remember: true, ghost: false }));
+  storage.setItem(legacy.session, JSON.stringify({ schema: 1 }));
+  assert.ok(store.getLegacySession('skeletal-system-quiz'));
+  store.clearAll();
+  assert.equal(store.getLegacySession('skeletal-system-quiz'), null);
+  assert.equal(store.get(quiz).session, null);
+  assert.equal(store.enabled(), true);
+  assert.ok(storage.getItem(legacy.preferences));
+});
+
+test('diagram restore keeps the deck and answer choices and rejects old target IDs', () => {
+  const byId = new Map(initial.deck.map(id => [id, { answer: 'Femoral' }]));
+  const stored = { ...initial, mode: 'mc', choices: ['Femoral', 'Nasal', 'Sternal', 'Gluteal'], answers: [] };
+  const validateChoices = (question, choices) => choices[0] === question.answer;
+  assert.deepEqual(restoreDiagramSession(stored, byId, validateChoices), stored);
+  assert.equal(restoreDiagramSession({ ...stored, deck: ['elsewhere'] }, byId, validateChoices), null);
+  assert.equal(restoreDiagramSession({ ...stored, answered: true }, byId, validateChoices), null);
+});
+
+test('unavailable browser storage leaves study saving disabled', () => {
+  const store = createStudyStore(() => { throw Error('unavailable'); });
+  assert.equal(store.enabled(), false);
+  assert.equal(store.setEnabled(true), false);
+  assert.equal(store.clearAll(), false);
+  assert.deepEqual(store.get(quiz), { session: null, stats: {} });
+});

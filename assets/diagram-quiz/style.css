@@ -356,3 +356,8 @@ main { width: min(1280px, 100%); }
 .diagram-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .diagram-tools .rounded-button { width: auto; min-width: 44px; min-height: 44px; padding: 7px 12px; }
 .diagram-tools output { min-width: 3ch; text-align: center; font-weight: 750; color: var(--blue-dark); }
+
+/* Preserve the masks on legacy diagrams whose source images contain labels. */
+.diagram-wrap .mask { position: absolute; z-index: 2; background: white; pointer-events: none; }
+.diagram-wrap .target-pointer,
+.diagram-wrap .region-bracket { z-index: 3; }

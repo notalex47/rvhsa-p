@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173b67">
   <title>Heart Anatomy Quiz</title>
-  <link rel="stylesheet" href="../../assets/diagram-quiz/style.css">
+  <link rel="stylesheet" href="../../assets/diagram-quiz/style.css?v=2.1.0">
   <link rel="stylesheet" href="../../assets/styles/site.css?v=1.0.1">
   <link rel="stylesheet" href="../../assets/styles/quiz-interactions.css">
+  <link rel="stylesheet" href="../../assets/study/style.css?v=2.1.0">
 </head>
-<body data-quiz="heart-anatomy">
+<body data-quiz="heart-anatomy" data-study-quiz="cardiovascular-system-quiz/heart-anatomy">
   <header class="site-header">
     <div class="quiz-header">
       <nav class="quiz-header-nav" aria-label="Quiz navigation">
         <a class="quiz-brand" href="../../">RVHS Anatomy &amp; Physiology</a>
-        <span class="quiz-breadcrumb">Unit 5 · Cardiovascular System · v1.5.0</span>
+        <span class="quiz-breadcrumb">Unit 5 · Cardiovascular system</span>
         <a class="all-quizzes-link" href="../../#unit-5">All quizzes</a>
       </nav>
       <div class="quiz-heading-row">
@@ -43,6 +44,8 @@
       </div>
       <div class="features">Diagram 1 of 2 · 13 structures · explanations · missed-item practice</div>
     </section>
+
+    <p id="studyStatus" class="study-status" role="status"></p>
 
     <section id="quizScreen" class="hidden" aria-labelledby="questionTitle">
       <div class="quiz-meta"><span id="questionCount">QUESTION 1 OF 13</span><span id="categoryLabel">CARDIOVASCULAR SYSTEM</span><span id="modeLabel" class="mode-label">Multiple choice</span></div>
@@ -105,6 +108,6 @@
     </section>
   </main>
 
-  <script type="module" src="../app.mjs?v=1.5.0"></script>
+  <script type="module" src="../app.mjs?v=2.1.0"></script>
 </body>
 </html>

@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173b67">
   <title>Digestive System Quiz</title>
-  <link rel="stylesheet" href="../assets/diagram-quiz/style.css">
+  <link rel="stylesheet" href="../assets/diagram-quiz/style.css?v=2.1.0">
   <link rel="stylesheet" href="../assets/styles/site.css?v=1.0.1">
   <link rel="stylesheet" href="../assets/styles/quiz-interactions.css">
+  <link rel="stylesheet" href="../assets/study/style.css?v=2.1.0">
   <link rel="stylesheet" href="style.css?v=1.5.1">
 </head>
-<body class="digestive-quiz">
+<body class="digestive-quiz" data-study-quiz="digestive-system-quiz">
   <header class="site-header">
     <div class="quiz-header">
       <nav class="quiz-header-nav" aria-label="Quiz navigation">
         <a class="quiz-brand" href="../">RVHS Anatomy &amp; Physiology</a>
-        <span class="quiz-breadcrumb">Unit 6 · Digestive System · v1.5.1</span>
+        <span class="quiz-breadcrumb">Unit 6 · Digestive system</span>
         <a class="all-quizzes-link" href="../#unit-6">All quizzes</a>
       </nav>
       <div class="quiz-heading-row">
@@ -44,6 +45,8 @@
       </div>
       <div class="features">26 targets · explanations · missed-item practice</div>
     </section>
+
+    <p id="studyStatus" class="study-status" role="status"></p>
 
     <section id="quizScreen" class="hidden" aria-labelledby="questionTitle">
       <div class="quiz-meta"><span id="questionCount">QUESTION 1 OF 26</span><span id="categoryLabel">DIGESTIVE SYSTEM</span><span id="modeLabel" class="mode-label">Multiple choice</span></div>
@@ -105,6 +108,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.mjs?v=1.5.1"></script>
+  <script type="module" src="app.mjs?v=2.1.0"></script>
 </body>
 </html>

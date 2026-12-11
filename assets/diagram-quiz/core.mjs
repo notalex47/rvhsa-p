@@ -1,13 +1,13 @@
 // The open arrowhead meets the calibrated target exactly; nothing is filled
 // over the tissue. The SVG uses non-scaling strokes when the image is zoomed.
-export function pointerPaths(question) {
+export function pointerPaths(question, scale = 1) {
   const [x, y] = question.point;
   const [fromX, fromY] = question.pointerFrom;
   const length = Math.hypot(x - fromX, y - fromY);
   const ux = (x - fromX) / length;
   const uy = (y - fromY) / length;
-  const headLength = 8;
-  const halfWidth = 3;
+  const headLength = 8 * scale;
+  const halfWidth = 3 * scale;
   const baseX = x - ux * headLength;
   const baseY = y - uy * headLength;
   return {
@@ -32,9 +32,12 @@ export function normalizeAnswer(text) {
 
 // Match explicit anatomical names and aliases, never arbitrary substrings.
 export function acceptsAnswer(question, text) {
-  const normalized = normalizeAnswer(text);
+  const normalize = question.ignoreRegion
+    ? value => normalizeAnswer(value).replace(/\bregion\b/g, ' ').trim().replace(/\s+/g, ' ')
+    : normalizeAnswer;
+  const normalized = normalize(text);
   return !!normalized && [question.answer, ...question.aliases]
-    .some(answer => normalizeAnswer(answer) === normalized);
+    .some(answer => normalize(answer) === normalized);
 }
 
 export function choicesFor(question, questions) {

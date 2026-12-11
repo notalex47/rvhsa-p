@@ -14,7 +14,8 @@ test('all five reference diagrams have their expected distinct structures and lo
     assert.ok(html.includes(`data-quiz="${id}"`));
     assert.ok(html.includes(`viewBox="0 0 ${quiz.width} ${quiz.height}"`));
     assert.ok(!html.includes('QUIZ_'));
-    assert.ok(html.includes('v1.4.0'));
+    assert.ok(!html.match(/quiz-breadcrumb[^>]*>[^<]*v\d/));
+    assert.equal(new Set(quiz.questions.map(q => q.id)).size, counts[i]);
     for (const question of quiz.questions) {
       assert.ok(question.blurb.length > 20);
       const [x, y] = question.point;
