@@ -1,5 +1,5 @@
-import { connectModelStudy } from '../assets/study/model.mjs';
-import { accuracy, mastered, study, studyAction } from '../assets/study/progress.mjs';
+import { connectModelStudy } from '../assets/study/model.mjs?v=2.1.0-settings';
+import { accuracy, mastered, study, studyAction } from '../assets/study/progress.mjs?v=2.1.0-settings';
 import {QUESTIONS,REGIONS,makeChoices,Quiz,serializeSession,restoreSession} from './core.mjs?v=1.0.1';
 import {decodeModel,buildAnatomy,Viewer} from './model.mjs?v=1.0.1';
 const $=id=>document.getElementById(id);
@@ -7,19 +7,17 @@ const screens={menu:$('menuScreen'),quiz:$('quizScreen'),results:$('resultsScree
 let viewer=null,quiz=null,lastPool=QUESTIONS,lastMode='mc',currentChoices=[];
 const quizId='muscular-system-3d-quiz';
 const progress=connectModelStudy(quizId,screens.menu,QUESTIONS,refreshSavedSession);
-const SESSION_KEY='rvhs-muscular-session-v1',PREFS_KEY='rvhs-muscular-preferences-v1';
+const PREFS_KEY='rvhs-muscular-preferences-v1';
 function readLocal(key){try {return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function writeLocal(key,data){try {localStorage.setItem(key,JSON.stringify(data));return true;}catch{$('storageStatus').textContent='Progress saving is unavailable in this browser. You can still use the quiz normally.';return false;}}
-function removeLocal(key){try {localStorage.removeItem(key);}catch{}}
 const preferences=readLocal(PREFS_KEY);
 if(preferences&&typeof preferences==='object'){
- if(typeof preferences.remember==='boolean')$('rememberProgress').checked=preferences.remember;
  if(typeof preferences.autoFocus==='boolean')$('autoFocus').checked=preferences.autoFocus;
  if(typeof preferences.ghost==='boolean')$('ghostToggle').checked=preferences.ghost;
 }
-function savePreferences(){writeLocal(PREFS_KEY,{remember:$('rememberProgress').checked,autoFocus:$('autoFocus').checked,ghost:$('ghostToggle').checked});}
+function savePreferences(){writeLocal(PREFS_KEY,{...preferences,autoFocus:$('autoFocus').checked,ghost:$('ghostToggle').checked});}
 function getSavedSession(){
- return progress.saved(restoreSession) || ($('rememberProgress').checked ? restoreSession(readLocal(SESSION_KEY)) : null);
+ return progress.saved(restoreSession);
 }
 function refreshSavedSession(){
  const saved=getSavedSession();
@@ -31,13 +29,11 @@ function refreshSavedSession(){
 function saveSession(outcome){
  if(quiz&&quiz.current){
   const snapshot=serializeSession(quiz,currentChoices);
-  if($('rememberProgress').checked)writeLocal(SESSION_KEY,snapshot);
   if(!progress.save(snapshot,outcome))$('storageStatus').textContent='Study progress could not be saved on this device.';
  }
  refreshSavedSession();
 }
 function clearSavedSession(discard=false){
- removeLocal(SESSION_KEY);
  progress.clear(discard);
  refreshSavedSession();
 }
@@ -112,8 +108,12 @@ function showResults(){
 }
 $('mcModeButton').addEventListener('click',()=>start('mc'));$('freeModeButton').addEventListener('click',()=>start('free'));
 $('resumeButton').addEventListener('click',resume);$('clearSavedButton').addEventListener('click',()=>clearSavedSession(true));
-$('rememberProgress').addEventListener('change',()=>{savePreferences();if($('rememberProgress').checked)saveSession();else removeLocal(SESSION_KEY);refreshSavedSession();});
 $('autoFocus').addEventListener('change',savePreferences);
+window.addEventListener('study-settings-change',event=>{
+ if(event.detail?.enabledChanged&&study.enabled()&&quiz?.current&&
+    !progress.sync(serializeSession(quiz,currentChoices)))$('storageStatus').textContent='Study progress could not be saved on this device.';
+ refreshSavedSession();
+});
 const scrollBehavior=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 $('jumpToModel').addEventListener('click',()=>$('viewer').scrollIntoView({behavior:scrollBehavior(),block:'center'}));
 $('backToQuestion').addEventListener('click',()=>{$('quizScreen').scrollIntoView({behavior:scrollBehavior(),block:'start'});if(quiz?.mode==='free'&&!quiz.answered)$('freeAnswer').focus({preventScroll:true});else $('questionTitle').focus({preventScroll:true});});
@@ -121,7 +121,7 @@ $('freeForm').addEventListener('submit',event=>{event.preventDefault();answer($(
 for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>setView(button.dataset.view));
 $('focusButton').addEventListener('click',()=>{if(viewer.current)viewer.focus();});$('wholeButton').addEventListener('click',()=>viewer.whole());$('resetView').addEventListener('click',()=>{viewer.reset();$('ghostToggle').checked=false;$('orientation').textContent=labels[viewer.view||'front'];savePreferences();});$('rotateLeft').addEventListener('click',()=>{viewer.rotate(-Math.PI/8);$('orientation').textContent='Rotated view';});$('rotateRight').addEventListener('click',()=>{viewer.rotate(Math.PI/8);$('orientation').textContent='Rotated view';});$('zoomIn').addEventListener('click',()=>viewer.zoom(.8));$('zoomOut').addEventListener('click',()=>viewer.zoom(1.25));$('ghostToggle').addEventListener('change',()=>{viewer.setGhost($('ghostToggle').checked);savePreferences();});
 $('viewer').addEventListener('keydown',event=>{if(!viewer)return;if(['ArrowLeft','ArrowRight','+','=','-'].includes(event.key))event.preventDefault();if(event.key==='ArrowLeft')viewer.rotate(-Math.PI/12);if(event.key==='ArrowRight')viewer.rotate(Math.PI/12);if(event.key==='+'||event.key==='=')viewer.zoom(.85);if(event.key==='-')viewer.zoom(1.18);});
-document.addEventListener('keydown',event=>{if(!quiz||screens.quiz.hidden||event.repeat)return;if(event.target.matches('input,select,textarea'))return;if(quiz.answered&&event.key==='Enter'){event.preventDefault();next();}else if(quiz.mode==='mc'&&!quiz.answered&&/^[1-4]$/.test(event.key)){event.preventDefault();$('choices').querySelectorAll('button')[Number(event.key)-1]?.click();}});
+document.addEventListener('keydown',event=>{if(!quiz||screens.quiz.hidden||event.repeat)return;if(event.target.closest('input,select,textarea,.settings-trigger,.settings-dialog'))return;if(quiz.answered&&event.key==='Enter'){event.preventDefault();next();}else if(quiz.mode==='mc'&&!quiz.answered&&/^[1-4]$/.test(event.key)){event.preventDefault();$('choices').querySelectorAll('button')[Number(event.key)-1]?.click();}});
 function showLoadError(message){$('loadMessage').hidden=false;$('loadMessage').className='load-message error';$('loadMessage').textContent=message;document.querySelectorAll('.viewer-controls button,.viewer-controls input,#mcModeButton,#freeModeButton').forEach(b=>b.disabled=true);}
 $('viewer').addEventListener('viewerError',event=>showLoadError(event.detail));
 refreshSavedSession();
