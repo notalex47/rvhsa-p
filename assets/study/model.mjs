@@ -1,9 +1,10 @@
 // Keep the model viewers and their native session format independent of the
 // study library. The library adds a run ID and tracks new graded answers.
-import { exitStudyAction, newRunId, study, studyAction, studyReviewPool } from './progress.mjs?v=2.1.0-settings';
-import { mountReviewPrompt } from './ui.mjs?v=2.1.0-settings';
+import { exitStudyAction, newRunId, study, studyAction, studyReviewPool, trackQuizOpen } from './progress.mjs?v=2.1.0-recent';
+import { mountReviewPrompt } from './ui.mjs?v=2.1.0-recent';
 
 export function connectModelStudy(quizId, menu, questions, onFullQuiz) {
+  trackQuizOpen(quizId);
   let runId = null;
   let starting = false;
   let reviewing = studyAction() === 'review';

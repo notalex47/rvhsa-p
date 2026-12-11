@@ -1,5 +1,5 @@
-import { connectModelStudy } from '../assets/study/model.mjs?v=2.1.0-settings';
-import { accuracy, mastered, study, studyAction } from '../assets/study/progress.mjs?v=2.1.0-settings';
+import { connectModelStudy } from '../assets/study/model.mjs?v=2.1.0-recent';
+import { accuracy, launchFromLibrary, mastered, study, studyAction } from '../assets/study/progress.mjs?v=2.1.0-recent';
 import {QUESTIONS,REGIONS,makeChoices,Quiz,serializeSession,restoreSession} from './core.mjs?v=1.3.5';
 import {decodeModel,buildAnatomy,Viewer} from './model.mjs?v=1.3.5';
 const $=id=>document.getElementById(id);
@@ -47,7 +47,7 @@ function start(mode,pool=null){
  if(!viewer)return;
  const priority=pool?null:progress.reviewPool();
  if(priority&&!priority.length)return;
- if(study.enabled()&&getSavedSession()&&!window.confirm('Replace the unfinished quiz saved on this device?'))return;
+ if(getSavedSession()?.quiz.records.length&&!window.confirm('Replace the unfinished quiz saved on this device?'))return;
  lastMode=mode;
  lastPool=pool||priority||QUESTIONS.filter(q=>$('regionSelect').value==='all'||q.region===$('regionSelect').value);
  quiz=new Quiz(mode,lastPool);
@@ -128,5 +128,5 @@ try {
  const [manifest,buffer]=await Promise.all([mr.json(),br.arrayBuffer()]);const anatomy=buildAnatomy(decodeModel(manifest,buffer));
  for(const q of QUESTIONS)if(!anatomy.targets.has(q.id))throw Error('A target is missing from the skeleton.');
  viewer=new Viewer($('viewer'),anatomy);viewer.setGhost($('ghostToggle').checked);$('loadMessage').hidden=true;document.querySelectorAll('.viewer-controls button,.viewer-controls input,#mcModeButton,#freeModeButton').forEach(b=>b.disabled=false);$('focusButton').disabled=true;refreshSavedSession();
- if(studyAction()==='resume'&&getSavedSession())resume();
+ launchFromLibrary(studyAction(), { hasSavedRun: getSavedSession, resume, start });
 } catch(error){console.error(error);showLoadError(location.protocol==='file:'?'Open this quiz through GitHub Pages or a local web server. See README.txt in the download for local preview instructions.':'The 3D skeleton could not load. Refresh the page and check that WebGL is enabled and all quiz files were uploaded.');}

@@ -1,14 +1,17 @@
-import { accuracy, reviewOrder, study } from './progress.mjs?v=2.1.0-settings';
-import { studyElement } from './ui.mjs?v=2.1.0-settings';
+import { accuracy, reviewOrder, study } from './progress.mjs?v=2.1.0-recent';
+import { studyElement } from './ui.mjs?v=2.1.0-recent';
 
 const get = id => document.getElementById(id);
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
 const units = Array.from(document.querySelectorAll('.unit-section'), unit => {
   const title = unit.querySelector('h2').textContent;
   const cards = Array.from(unit.querySelectorAll('.quiz-card'), card => {
-    const href = card.querySelector('.quiz-link').getAttribute('href');
+    const [href] = card.querySelector('.quiz-link').getAttribute('href').split('?');
     return {
       card, href, id: href.replace(/\/$/, ''),
+      label: card.querySelector('.label').textContent,
+      description: card.querySelector('p').textContent.trim().replace(/\s+/g, ' '),
+      preview: card.dataset.preview,
       title: card.querySelector('h3').textContent,
       terms: normalize(`${title} ${card.textContent}`)
     };
@@ -85,17 +88,48 @@ const continueStudy = get('continueStudy');
 const reviewPanel = get('studyReview');
 const reviewGroups = get('reviewGroups');
 
+const practiceTitle = get('practiceTitle');
+const practiceDescription = get('practiceDescription');
+const practiceContext = get('practiceContext');
+const practiceUnit = get('practiceUnit');
+const practiceLink = get('practiceLink');
+const practicePreview = get('practicePreview');
+
+function updatePracticeCard(entries, lastId) {
+  const last = entries.find(quiz => quiz.id === lastId);
+  const selected = last ?? entries[0];
+  practiceTitle.textContent = selected.title;
+  practiceDescription.textContent = selected.description;
+  practiceUnit.textContent = selected.label;
+  practiceContext.textContent = last ? 'Last opened' : 'Start here';
+  practiceLink.href = selected.href + '?study=start';
+  const action = selected.session ? 'Resume' : 'Start';
+  practiceLink.querySelector('span').textContent = action + ' quiz';
+  practiceLink.setAttribute('aria-label', action + ' ' + selected.title);
+  practicePreview.parentElement.hidden = !selected.preview;
+  if (selected.preview && practicePreview.getAttribute('src') !== selected.preview) {
+    practicePreview.src = selected.preview;
+  }
+  return selected.id;
+}
+
+function hasQuizSession(session) {
+  return Array.isArray(session?.deck) && Number.isInteger(session.index) &&
+    session.index >= 0 && session.index < session.deck.length && ['free', 'mc'].includes(session.mode);
+}
+
 function updateStudyPanel() {
   const enabled = study.enabled();
   const entries = quizzes.map(quiz => {
     const data = enabled ? study.get(quiz.id) : { session: null, stats: {} };
-    return { ...quiz, ...data, session: data.session ?? study.getLegacySession(quiz.id) };
+    const session = data.session ?? study.getLegacySession(quiz.id);
+    return { ...quiz, ...data, session: hasQuizSession(session) ? session : null };
   });
   const latest = entries
-    .filter(({ session }) => Array.isArray(session?.deck) && Number.isInteger(session.index) &&
-      session.index >= 0 && session.index < session.deck.length && ['free', 'mc'].includes(session.mode))
+    .filter(({ session }) => session)
     .sort((a, b) => (b.session.updatedAt ?? 0) - (a.session.updatedAt ?? 0))[0];
-  continueStudy.hidden = !latest;
+  const practiceId = updatePracticeCard(entries, study.recentQuiz());
+  continueStudy.hidden = !latest || latest.id === practiceId;
   if (latest) {
     continueStudy.href = latest.href + '?study=resume';
     continueStudy.textContent = 'Continue studying · ' + latest.title;

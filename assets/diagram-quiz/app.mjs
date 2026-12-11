@@ -1,11 +1,12 @@
 import { shuffle, choicesFor, acceptsAnswer, pointerPaths } from './core.mjs?v=2.1.0';
 import { restoreDiagramSession } from './session.mjs';
-import { exitStudyAction, newRunId, study, studyAction, studyReviewPool } from '../study/progress.mjs?v=2.1.0-settings';
-import { mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs?v=2.1.0-settings';
+import { exitStudyAction, launchFromLibrary, newRunId, study, studyAction, studyReviewPool, trackQuizOpen } from '../study/progress.mjs?v=2.1.0-recent';
+import { mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs?v=2.1.0-recent';
 
 export function initDiagramQuiz(quiz, resultMessages = {}) {
   const { width, height, questions, minDiagramWidth = 520 } = quiz;
   const quizId = document.body.dataset.studyQuiz;
+  trackQuizOpen(quizId);
   const byId = new Map(questions.map(question => [question.id, question]));
   const get = id => document.getElementById(id);
   const menu = get('menuScreen');
@@ -89,7 +90,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
 
   function begin(mode, pool = review ? reviewPool : questions, ordered = review) {
     if (!pool.length) return;
-    if (savedRun() && !window.confirm('Replace the unfinished quiz saved on this device?')) return;
+    if (savedRun()?.answers.length && !window.confirm('Replace the unfinished quiz saved on this device?')) return;
     run = {
       runId: newRunId(), mode, deck: (ordered ? pool : shuffle(pool)).map(question => question.id),
       index: 0, answers: [], answered: false, choices: []
@@ -289,6 +290,5 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
       if (!existing || existing.runId === run.runId) save({ start: !existing });
     }
   });
-  if (studyAction() === 'resume' && savedRun()) resume();
-  else showMenu();
+  if (!launchFromLibrary(studyAction(), { hasSavedRun: savedRun, resume, start: begin })) showMenu();
 }

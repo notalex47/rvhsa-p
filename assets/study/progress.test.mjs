@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createStudyStore, accuracy, mastered, reviewOrder, legacySessions } from './progress.mjs';
+import { createStudyStore, accuracy, mastered, reviewOrder, legacySessions, launchFromLibrary } from './progress.mjs';
 import { restoreDiagramSession } from '../diagram-quiz/session.mjs';
 
 const quiz = 'anatomy-regions-quiz';
@@ -111,10 +111,44 @@ test('diagram restore keeps the deck and answer choices and rejects old target I
   assert.equal(restoreDiagramSession({ ...stored, answered: true }, byId, validateChoices), null);
 });
 
+test('recently opened quiz is available without a saved attempt and respects opt-out and clearing', () => {
+  const { store, storage } = memoryStore();
+  assert.equal(store.recentQuiz(), null);
+  assert.equal(store.recordQuizOpen(quiz), true);
+  assert.equal(store.get(quiz).session, null);
+  assert.equal(createStudyStore(() => storage).recentQuiz(), quiz);
+  store.setEnabled(false);
+  assert.equal(store.recordQuizOpen('skeletal-system-quiz'), false);
+  assert.equal(store.recentQuiz(), null);
+  store.setEnabled(true);
+  assert.equal(store.recentQuiz(), quiz);
+  store.clearAll();
+  assert.equal(store.recentQuiz(), null);
+});
+
+test('one-click launch resumes saved work or starts a new multiple-choice round', () => {
+  for (const [action, saved, expected] of [
+    ['start', true, ['resume']], ['start', false, ['mc']],
+    ['resume', true, ['resume']], ['resume', false, []],
+    [null, true, []], ['review', true, []]
+  ]) {
+    const calls = [];
+    const launched = launchFromLibrary(action, {
+      hasSavedRun: () => saved,
+      resume: () => calls.push('resume'),
+      start: mode => calls.push(mode)
+    });
+    assert.deepEqual(calls, expected);
+    assert.equal(launched, expected.length > 0);
+  }
+});
+
 test('unavailable browser storage leaves study saving disabled', () => {
   const store = createStudyStore(() => { throw Error('unavailable'); });
   assert.equal(store.enabled(), false);
   assert.equal(store.setEnabled(true), false);
+  assert.equal(store.recordQuizOpen(quiz), false);
+  assert.equal(store.recentQuiz(), null);
   assert.equal(store.clearAll(), false);
   assert.deepEqual(store.get(quiz), { session: null, stats: {} });
 });

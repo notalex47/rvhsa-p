@@ -1,6 +1,7 @@
 // Store each quiz separately so activity in one quiz cannot overwrite another.
 const PREFIX = 'rvhs-study-v1:';
 export const preferenceKey = PREFIX + 'enabled';
+const recentQuizKey = PREFIX + 'recent-quiz';
 
 export const legacySessions = {
   'skeletal-system-quiz': { session: 'rvhs-skeletal-session-v1', preferences: 'rvhs-skeletal-preferences-v1' },
@@ -109,25 +110,50 @@ export function createStudyStore(getStorage = () => globalThis.localStorage, now
     return session?.schema === 1 ? session : null;
   }
 
+  function recentQuiz() {
+    if (!enabled()) return null;
+    const quizId = read(recentQuizKey);
+    return typeof quizId === 'string' ? quizId : null;
+  }
+
+  function recordQuizOpen(quizId) {
+    return enabled() && write(recentQuizKey, quizId);
+  }
+
   function clearAll() {
     try {
       const storage = getStorage();
       const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
       const legacyKeys = Object.values(legacySessions).map(entry => entry.session);
       for (const key of keys) {
-        if (key?.startsWith(PREFIX + 'quiz:') || legacyKeys.includes(key)) storage.removeItem(key);
+        if (key === recentQuizKey || key?.startsWith(PREFIX + 'quiz:') || legacyKeys.includes(key)) storage.removeItem(key);
       }
       return true;
     } catch { return false; }
   }
 
-  return { enabled, setEnabled, get, save, clearSession, clearAll, getLegacySession };
+  return { enabled, setEnabled, get, save, clearSession, clearAll, getLegacySession, recentQuiz, recordQuizOpen };
 }
 
 export const study = createStudyStore();
 
 export function studyAction() {
   return new URLSearchParams(location.search).get('study');
+}
+
+export function trackQuizOpen(quizId) {
+  study.recordQuizOpen(quizId);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) study.recordQuizOpen(quizId);
+  });
+}
+
+export function launchFromLibrary(action, { hasSavedRun, resume, start }) {
+  if (action !== 'start' && action !== 'resume') return false;
+  if (hasSavedRun()) resume();
+  else if (action === 'start') start('mc');
+  else return false;
+  return true;
 }
 
 export function exitStudyAction() {
