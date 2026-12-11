@@ -1,4 +1,4 @@
-import { accuracy, mastered, study } from './progress.mjs?v=2.1.0-settings';
+import { accuracy, mastered, study } from './progress.mjs?v=2.1.0-recent';
 
 export function studyElement(tag, text, className) {
   const element = document.createElement(tag);

@@ -8,11 +8,11 @@
 
   <script src="assets/study/theme.js?v=2.1.0-settings"></script>
   <link rel="stylesheet" href="assets/styles/site.css?v=1.0.1">
-  <link rel="stylesheet" href="assets/styles/homepage.css?v=2.1.0-settings">
+  <link rel="stylesheet" href="assets/styles/homepage.css?v=2.1.0-recent">
   <link rel="stylesheet" href="assets/study/style.css?v=2.1.0-settings">
-  <script type="module" src="assets/study/home.mjs?v=2.1.0-settings"></script>
+  <script type="module" src="assets/study/home.mjs?v=2.1.0-recent"></script>
   <link rel="stylesheet" href="assets/styles/theme.css?v=2.1.0-settings">
-  <script type="module" src="assets/study/settings.mjs?v=2.1.0-settings"></script>
+  <script type="module" src="assets/study/settings.mjs?v=2.1.0-recent"></script>
 </head>
 
 <body class="study-home">
@@ -60,17 +60,17 @@
         </div>
         <a id="continueStudy" class="primary-link" hidden>Continue studying</a>
       </div>
-      <aside class="info-card" aria-labelledby="featured-title">
-        <div class="feature-top"><span class="feature-label">Unit 6</span><span class="release-label">v2.1.0</span></div>
+      <aside class="info-card" aria-labelledby="practiceTitle">
+        <div class="feature-top"><span id="practiceUnit" class="feature-label">Unit 1 · Quiz 1</span><span class="release-label">v2.1.0</span></div>
         <div class="feature-body">
-          <div class="feature-image"><img src="digestive-system-quiz/images/digestive-anatomy.webp" width="1180" height="1560" alt="" loading="lazy"></div>
+          <div class="feature-image"><img id="practicePreview" src="anatomy-regions-quiz/quiz_diagram.png" alt="" loading="lazy"></div>
           <div>
-            <span class="eyebrow">Featured practice</span>
-            <h2 id="featured-title">Digestive System</h2>
-            <p>Identify digestive organs and their parts. Practice recognizing both whole intestines and individual segments.</p>
+            <span id="practiceContext" class="eyebrow">Start here</span>
+            <h2 id="practiceTitle">Anatomical Regions Quiz</h2>
+            <p id="practiceDescription">Identify major anterior and posterior anatomical regions using a visual diagram and arrow prompts.</p>
           </div>
         </div>
-        <a class="quiz-link" href="#unit-6">Explore Unit 6 <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a id="practiceLink" class="quiz-link" href="anatomy-regions-quiz/?study=start" aria-label="Start Anatomical Regions Quiz"><span>Start quiz</span> <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="release-link" href="#patch-notes">See what’s new in this patch <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </aside>
     </section>
@@ -105,7 +105,7 @@
       </div>
 
       <div class="quiz-grid">
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="anatomy-regions-quiz/quiz_diagram.png">
           <div class="label">Unit 1 · Quiz 1</div>
           <h3>Anatomical Regions Quiz</h3>
           <p>
@@ -117,10 +117,10 @@
             <span>37 questions</span>
           </div>
 
-          <a class="quiz-link" href="anatomy-regions-quiz/" aria-label="Open Anatomical Regions Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="anatomy-regions-quiz/?study=start" aria-label="Open Anatomical Regions Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
 
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="body-cavities-quiz/body-cavities.png">
           <div class="label">Unit 1 · Quiz 2</div>
           <h3>Body Cavities Quiz</h3>
           <p>
@@ -132,7 +132,7 @@
             <span>12 questions</span>
           </div>
 
-          <a class="quiz-link" href="body-cavities-quiz/" aria-label="Open Body Cavities Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="body-cavities-quiz/?study=start" aria-label="Open Body Cavities Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
       </div>
     </section>
@@ -147,7 +147,7 @@
       </div>
 
       <div class="quiz-grid">
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="brain-lateral-quiz/brain-lateral.png">
           <div class="label">Unit 2 · Quiz 1</div>
           <h3>Brain Anatomy Quiz</h3>
           <p>
@@ -160,10 +160,10 @@
             <span>Structure explanations</span>
           </div>
 
-          <a class="quiz-link" href="brain-lateral-quiz/" aria-label="Open Brain Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="brain-lateral-quiz/?study=start" aria-label="Open Brain Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
 
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="limbic-system-quiz/limbic-system.png">
           <div class="label">Unit 2 · Quiz 2</div>
           <h3>Limbic System Quiz</h3>
           <p>
@@ -174,7 +174,7 @@
             <span>6 questions</span>
             <span>Structure explanations</span>
           </div>
-          <a class="quiz-link" href="limbic-system-quiz/" aria-label="Open Limbic System Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="limbic-system-quiz/?study=start" aria-label="Open Limbic System Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
       </div>
     </section>
@@ -197,9 +197,9 @@
             <span>42 structures</span><span>Rotatable 3D model</span>
             <span>Structure explanations</span>
           </div>
-          <a class="quiz-link" href="skeletal-system-quiz/" aria-label="Open Skeletal System 3D Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="skeletal-system-quiz/?study=start" aria-label="Open Skeletal System 3D Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="long-bone-quiz/long-bone.png">
           <div class="card-top"><div class="label">Unit 3 · Quiz 2</div><span class="new-badge">New</span></div>
           <h3>Long Bone Anatomy Quiz</h3>
           <p>Look inside a long bone to identify its regions, marrow, coverings,
@@ -208,7 +208,7 @@
             <span>12 structures</span><span>Visual identification</span>
             <span>Structure explanations</span>
           </div>
-          <a class="quiz-link" href="long-bone-quiz/" aria-label="Open Long Bone Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="long-bone-quiz/?study=start" aria-label="Open Long Bone Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
       </div>
     </section>
@@ -221,47 +221,47 @@
         <div class="unit-badge">6 quizzes</div>
       </div>
       <div class="quiz-grid">
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="muscular-system-quiz/images/muscle-organization.webp">
           <div class="label">Unit 4 · Quiz 1</div>
           <h3>Skeletal Muscle Organization Quiz</h3>
           <p>Trace muscle organization from the whole muscle to a myofibril.</p>
           <div class="meta"><span>9 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/muscle-organization/" aria-label="Open Skeletal Muscle Organization Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="muscular-system-quiz/muscle-organization/?study=start" aria-label="Open Skeletal Muscle Organization Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="muscular-system-quiz/images/fascicle-anatomy.webp">
           <div class="label">Unit 4 · Quiz 2</div>
           <h3>Fascicle Anatomy Quiz</h3>
           <p>Explore the coverings and cellular structures within a fascicle.</p>
           <div class="meta"><span>9 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/fascicle-anatomy/" aria-label="Open Fascicle Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="muscular-system-quiz/fascicle-anatomy/?study=start" aria-label="Open Fascicle Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="muscular-system-quiz/images/muscle-fiber.webp">
           <div class="label">Unit 4 · Quiz 3</div>
           <h3>Muscle Fiber Anatomy Quiz</h3>
           <p>Identify a muscle fiber, its nerve and blood supply, and its internal structures.</p>
           <div class="meta"><span>11 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/muscle-fiber/" aria-label="Open Muscle Fiber Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="muscular-system-quiz/muscle-fiber/?study=start" aria-label="Open Muscle Fiber Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="muscular-system-quiz/images/fiber-details.webp">
           <div class="label">Unit 4 · Quiz 4</div>
           <h3>Muscle Fiber Details Quiz</h3>
           <p>Look inside a muscle fiber to study its membranes, triad, and contractile units.</p>
           <div class="meta"><span>13 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/fiber-details/" aria-label="Open Muscle Fiber Details Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="muscular-system-quiz/fiber-details/?study=start" aria-label="Open Muscle Fiber Details Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="muscular-system-quiz/images/sarcomere.webp">
           <div class="label">Unit 4 · Quiz 5</div>
           <h3>Sarcomere and Filaments Quiz</h3>
           <p>Learn sarcomere boundaries, bands, zones, and filament organization.</p>
           <div class="meta"><span>10 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/sarcomere/" aria-label="Open Sarcomere and Filaments Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="muscular-system-quiz/sarcomere/?study=start" aria-label="Open Sarcomere and Filaments Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
         <article class="quiz-card">
           <div class="card-top"><div class="label">Unit 4 · Quiz 6</div><span class="new-badge">New</span></div>
           <h3>Muscular System 3D Quiz</h3>
           <p>Identify 25 essential muscles. Rotate the body, explore each muscle in study mode, and practice with complete muscle highlights.</p>
           <div class="meta"><span>25 structures</span><span>Rotatable 3D model</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-3d-quiz/" aria-label="Open Muscular System 3D Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="muscular-system-3d-quiz/?study=start" aria-label="Open Muscular System 3D Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
       </div>
     </section>
@@ -274,19 +274,19 @@
         <div class="unit-badge">2 quizzes</div>
       </div>
       <div class="quiz-grid">
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="cardiovascular-system-quiz/images/heart-anatomy.webp">
           <div class="label">Unit 5 · Quiz 1</div>
           <h3>Heart Anatomy Quiz</h3>
           <p>Identify the chambers, valves, and major vessels that guide blood through the heart.</p>
           <div class="meta"><span>13 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="cardiovascular-system-quiz/heart-anatomy/" aria-label="Open Heart Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="cardiovascular-system-quiz/heart-anatomy/?study=start" aria-label="Open Heart Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="cardiovascular-system-quiz/images/cardiac-conduction.webp">
           <div class="label">Unit 5 · Quiz 2</div>
           <h3>Cardiac Conduction Quiz</h3>
           <p>Identify the nodes and pathways that coordinate the heartbeat.</p>
           <div class="meta"><span>7 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="cardiovascular-system-quiz/cardiac-conduction/" aria-label="Open Cardiac Conduction Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="cardiovascular-system-quiz/cardiac-conduction/?study=start" aria-label="Open Cardiac Conduction Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
       </div>
     </section>
@@ -299,12 +299,12 @@
         <div class="unit-badge">1 quiz</div>
       </div>
       <div class="quiz-grid">
-        <article class="quiz-card">
+        <article class="quiz-card" data-preview="digestive-system-quiz/images/digestive-anatomy.webp">
           <div class="label">Unit 6 · Quiz 1</div>
           <h3>Digestive System Quiz</h3>
           <p>Identify digestive structures from the mouth to the anus, including both whole intestines and their individual parts.</p>
           <div class="meta"><span>26 targets</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="digestive-system-quiz/" aria-label="Open Digestive System Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="quiz-link" href="digestive-system-quiz/?study=start" aria-label="Open Digestive System Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
       </div>
     </section>
@@ -318,6 +318,7 @@
           <div class="patch-top"><div class="patch-title">Search, Saved Quizzes &amp; Mastery Review</div><div class="patch-version">Version 2.1.0</div></div>
           <ul>
             <li>Search by quiz title, unit, or anatomy term right from the top of the homepage.</li>
+            <li>Open the last quiz you visited from the homepage. Quiz cards resume unfinished practice or start a multiple-choice round in one click.</li>
             <li>Study progress saves on this device by default. Open Settings to pause saving, clear progress, or choose a light or dark theme.</li>
             <li>Review previously missed structures. Master a structure with at least 75% accuracy and two correct answers.</li>
             <li>Identify individual structures on image quizzes with arrows and find the same controls across those quizzes.</li>

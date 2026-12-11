@@ -1,4 +1,4 @@
-import { preferenceKey, study } from './progress.mjs?v=2.1.0-settings';
+import { preferenceKey, study } from './progress.mjs?v=2.1.0-recent';
 
 const header = document.querySelector('.quiz-header-nav, .study-home .header-inner');
 const trigger = document.createElement('button');

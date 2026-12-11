@@ -73,7 +73,7 @@ GitHub history supplies the three previously missing dates and corrects five dat
 
 ### 2.1.0 · Search, Saved Quizzes & Mastery Review
 
-- Search by quiz, unit, or anatomy term from the top of the homepage and resume unfinished quizzes.
+- Search by quiz, unit, or anatomy term from the top of the homepage. Start a quiz or resume an unfinished attempt in one click. The homepage shows the last-opened quiz, starting with Anatomical Regions on a new device.
 - Save progress on this device by default. Use Settings to opt out, clear saved progress, or choose System, Light, or Dark appearance.
 - Track accuracy on the device and prioritize missed structures until the student reaches at least 75% accuracy and two correct answers.
 - Use consistent arrows for individual image targets and shared image quiz controls. Both 3D quizzes keep their original models and highlighting.
