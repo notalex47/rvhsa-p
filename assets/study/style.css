@@ -1,0 +1,88 @@
+.study-tools-panel[hidden],
+.study-review-prompt[hidden],
+.study-saved[hidden],
+.study-misses[hidden],
+.study-tools-panel [hidden],
+#quizSearchControls[hidden],
+.study-home .quiz-card[hidden],
+.study-home .unit-section[hidden] { display: none; }
+
+.study-tools-panel, .quiz-search-controls {
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+
+.study-tools-panel h2, .study-review-group h3 {
+  margin: 0 0 8px;
+}
+
+.study-settings, .quiz-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.study-settings label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.study-settings input { accent-color: var(--blue); }
+
+.study-button, .study-tools-panel .study-button, .quiz-search-controls .study-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--blue-soft);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.study-button:disabled { cursor: default; opacity: .6; }
+
+.study-tools-panel .primary-link { margin: 5px 0 8px; }
+.study-tools-panel .primary-link[hidden] { display: none; }
+
+.quiz-search-controls label { display: block; font-weight: 750; margin-bottom: 6px; }
+.quiz-search-row input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+}
+
+.study-status { color: var(--muted); margin: 6px 0 0; }
+.study-status:empty { display: none; }
+
+.study-review-group {
+  padding: 12px 14px;
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.study-review-group a { text-decoration: underline; }
+.study-review-group ul, .study-misses ul { padding-inline-start: 24px; }
+.study-review-group li + li, .study-misses li + li { margin-top: 8px; }
+
+.study-saved, .study-review-prompt {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+.study-saved p, .study-review-prompt p { margin: 0 0 8px; }
+.study-misses { margin: 20px auto; max-width: 650px; text-align: left; }
+.study-misses p { margin: 4px 0; }

@@ -2,7 +2,7 @@
 
 A browser-based study library for RVHS Anatomy & Physiology students. Practice identifying structures on unlabeled diagrams and interactive 3D models, check answers, and revisit topics that need more work. The site emphasizes active recall: multiple choice helps with recognition, while free response asks students to name a structure without answer choices.
 
-The current library is **version 1.5.1**, with **15 quizzes across six units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
+The current library is **version 2.1.0**, with **15 quizzes across six units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
 
 ## Quiz library
 
@@ -24,7 +24,7 @@ The current library is **version 1.5.1**, with **15 quizzes across six units**. 
 | 5 · Cardiovascular system | [Cardiac Conduction](cardiovascular-system-quiz/cardiac-conduction/) | 7 | Electrical conduction nodes, bundles, and fibers |
 | 6 · Digestive system | [Digestive System](digestive-system-quiz/) | 26 | Digestive structures, both whole intestines, and individual intestinal parts |
 
-Every quiz supports randomized multiple choice and free response, answer feedback, scoring, and keyboard controls. The brain, limbic, skeletal, long-bone, muscular, cardiovascular, and digestive quizzes also explain structures after answers. The skeletal, long-bone, muscular, cardiovascular, and digestive quizzes offer missed-structure practice. Both 3D viewers support exploration, targeted views, and optional saved sessions.
+Every quiz supports randomized multiple choice and free response, answer feedback, scoring, and keyboard controls. Search the library by quiz name, unit, or anatomy term. The brain, limbic, skeletal, long-bone, muscular, cardiovascular, and digestive quizzes also explain structures after answers. All quizzes offer missed-structure practice. Both 3D viewers support exploration and targeted views.
 
 ## Run locally
 
@@ -36,15 +36,15 @@ python3 -m http.server 8080
 
 Open <http://localhost:8080/>. Use HTTP instead of opening HTML files directly: the 3D quizzes load ES modules, JSON manifests, and binary geometry. A modern browser with WebGL is needed for the 3D viewers.
 
-There is no build step, package installation, account requirement, or backend API. Models, diagrams, Three.js, and OrbitControls are bundled locally; the quizzes have no runtime CDN dependencies. Optional 3D progress and preferences are stored in the browser.
+There is no build step, package installation, account requirement, or backend API. Models, diagrams, Three.js, and OrbitControls are bundled locally; the quizzes have no runtime CDN dependencies. Optional study progress stays in the current browser. Enable **Save study progress on this device** on the homepage to resume unfinished quizzes and revisit missed structures. A target is mastered after at least two correct answers and at least 75% accuracy across graded attempts. Missed targets that need practice appear in order of lowest accuracy, with the least recently practiced first for ties.
 
 Keep the quiz folders and `assets/` in their existing relative positions. The muscular 3D viewer also loads bone data from `skeletal-system-quiz/`, so copying its folder alone is insufficient.
 
 ## Implementation and content notes
 
 - `index.html` contains the library and public patch notes. `assets/styles/` holds the shared site, homepage, and quiz-interaction styles.
-- The foundational and nervous-system quizzes keep their logic in their own HTML pages. The long-bone, skeletal, and muscular quizzes separate application logic from question data and answer checking in `.mjs` files.
-- The long-bone diagram is an AI-assisted unlabeled adaptation of the supplied reference. Targets use a 1256 × 1792 reference grid. Repeated epiphysis, epiphyseal-line, and articular-cartilage labels become one question per structure. The nutrient-foramen dot marks the vessel's entry into the shaft; epiphysis and diaphysis use region brackets.
+- The image quizzes share the engine in `assets/diagram-quiz/`. Quiz data identifies each target with a stable ID and provides image-relative marker coordinates. The study features in `assets/study/` read the saved attempts and present the review queue. The two 3D quizzes keep their original viewers and model data.
+- The long-bone diagram is an AI-assisted unlabeled adaptation of the supplied reference. Targets use a 1256 × 1792 reference grid. Repeated epiphysis, epiphyseal-line, and articular-cartilage labels become one question per structure. The nutrient-foramen arrow marks the vessel's entry into the shaft; epiphysis and diaphysis use region brackets.
 - The five muscular diagram quizzes share one engine in `muscular-system-quiz/`. Their 52 questions are spread across five AI-assisted unlabeled adaptations of the supplied diagrams. Targets in `data.mjs` use each committed image's dimensions, at 1000 pixels wide. Fine, open arrowheads point to individual structures without covering the tissue; thinner brackets mark regions. Diagram zoom from 1× to 3× keeps the current target centered and supports scrolling on both axes. The triad, transverse tubule, and terminal cisterns are separate questions.
 - Muscular diagram answer checking normalizes capitalization, punctuation, hyphens, spacing, and the article “the.” Explicit aliases accept names such as “perimysium,” “T tubule,” “mitochondria,” “Z line,” “actin,” and “myosin.” Matching requires a complete accepted name: fragments such as “mysium,” “band,” or “filament” do not pass for more specific structures.
 - The muscular 3D quiz treats all modeled heads and portions on both sides as one target. “Surtorius” is accepted as an alias for Sartorius. Pars peripheralis refers specifically to the peripheral portion of orbicularis oris; the whole-muscle name alone is not accepted. Six targets use documented teaching approximations rather than scanned anatomy: temporalis, orbicularis oculi, pars peripheralis, occipitofrontalis, rectus abdominis, and latissimus dorsi. See the quiz's About section and its [model attribution](muscular-system-3d-quiz/LICENSE-model.txt).
@@ -54,7 +54,7 @@ Keep the quiz folders and `assets/` in their existing relative positions. The mu
 Run the existing diagram and skeletal-model checks from the repository root with Node.js:
 
 ```sh
-node --test long-bone-quiz/core.test.mjs muscular-system-quiz/core.test.mjs cardiovascular-system-quiz/data.test.mjs digestive-system-quiz/data.test.mjs skeletal-system-quiz/model.test.mjs
+node --test assets/study/progress.test.mjs long-bone-quiz/core.test.mjs muscular-system-quiz/core.test.mjs cardiovascular-system-quiz/data.test.mjs digestive-system-quiz/data.test.mjs skeletal-system-quiz/model.test.mjs
 ```
 
 Run the muscular 3D model, answer, scoring, and session checks separately:
@@ -70,6 +70,14 @@ These checks cover question sets, diagram targets, answer aliases, randomized ch
 This history uses the repository's GitHub commits, merged pull requests, and [homepage patch notes](index.html#patch-notes). The repository has no formal GitHub Releases or version tags. Dates below identify when the corresponding changes first reached `main`, using **America/Denver** time; they are not independently verified deployment or chat dates. Follow-up work kept under an existing version is described within that version. Each entry links to its supporting GitHub record.
 
 GitHub history supplies the three previously missing dates and corrects five dates from the older homepage notes: 1.2.1 to September 21, 1.3.0 to October 1, 1.3.3 to October 2, and 1.3.4–1.3.5 to October 3, 2026. Early versions originally appeared as 1.0, 1.1, 2.0, 2.1, 2.2, and 3.0; the [October 1 numbering change](https://github.com/notalex47/rvhsa-p/commit/30d9a52809ad65c5be156b956cbfa465f0eacb32) renamed those same releases to 1.1.0, 1.1.1, 1.2.0, 1.2.1, 1.2.2, and 1.3.0. The dates follow the original changes, rather than the later renaming.
+
+### 2.1.0 · Search, Saved Quizzes & Mastery Review
+
+- Search by quiz, unit, or anatomy term and resume unfinished quizzes from the homepage.
+- Track accuracy on the device and prioritize missed structures until the student reaches at least 75% accuracy and two correct answers.
+- Use consistent arrows for individual image targets and shared image quiz controls. Both 3D quizzes keep their original models and highlighting.
+
+[Homepage patch note](index.html#version-2-1-0)
 
 ### 1.5.1 · Digestive System Unit
 

@@ -1,8 +1,12 @@
+import { connectModelStudy } from '../assets/study/model.mjs';
+import { accuracy, mastered, study, studyAction } from '../assets/study/progress.mjs';
 import {QUESTIONS,REGIONS,makeChoices,Quiz,serializeSession,restoreSession} from './core.mjs?v=1.0.1';
 import {decodeModel,buildAnatomy,Viewer} from './model.mjs?v=1.0.1';
 const $=id=>document.getElementById(id);
 const screens={menu:$('menuScreen'),quiz:$('quizScreen'),results:$('resultsScreen')};
 let viewer=null,quiz=null,lastPool=QUESTIONS,lastMode='mc',currentChoices=[];
+const quizId='muscular-system-3d-quiz';
+const progress=connectModelStudy(quizId,screens.menu,QUESTIONS,refreshSavedSession);
 const SESSION_KEY='rvhs-muscular-session-v1',PREFS_KEY='rvhs-muscular-preferences-v1';
 function readLocal(key){try {return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function writeLocal(key,data){try {localStorage.setItem(key,JSON.stringify(data));return true;}catch{$('storageStatus').textContent='Progress saving is unavailable in this browser. You can still use the quiz normally.';return false;}}
@@ -14,13 +18,29 @@ if(preferences&&typeof preferences==='object'){
  if(typeof preferences.ghost==='boolean')$('ghostToggle').checked=preferences.ghost;
 }
 function savePreferences(){writeLocal(PREFS_KEY,{remember:$('rememberProgress').checked,autoFocus:$('autoFocus').checked,ghost:$('ghostToggle').checked});}
+function getSavedSession(){
+ return progress.saved(restoreSession) || ($('rememberProgress').checked ? restoreSession(readLocal(SESSION_KEY)) : null);
+}
 function refreshSavedSession(){
- const saved=$('rememberProgress').checked?restoreSession(readLocal(SESSION_KEY)):null;
+ const saved=getSavedSession();
+ const reviewEmpty=progress.refreshReview();
+ for(const button of [$('mcModeButton'),$('freeModeButton')]) button.disabled=!viewer||reviewEmpty;
  $('savedSession').hidden=!saved;$('resumeButton').disabled=!saved||!viewer;
  if(saved)$('savedSummary').textContent='Saved '+(saved.quiz.mode==='mc'?'multiple-choice':'free-response')+' quiz · question '+(saved.quiz.index+1)+' of '+saved.quiz.deck.length+' · '+saved.quiz.score+' correct';
 }
-function saveSession(){if(quiz&&quiz.current&&$('rememberProgress').checked)writeLocal(SESSION_KEY,serializeSession(quiz,currentChoices));refreshSavedSession();}
-function clearSavedSession(){removeLocal(SESSION_KEY);refreshSavedSession();}
+function saveSession(outcome){
+ if(quiz&&quiz.current){
+  const snapshot=serializeSession(quiz,currentChoices);
+  if($('rememberProgress').checked)writeLocal(SESSION_KEY,snapshot);
+  if(!progress.save(snapshot,outcome))$('storageStatus').textContent='Study progress could not be saved on this device.';
+ }
+ refreshSavedSession();
+}
+function clearSavedSession(discard=false){
+ removeLocal(SESSION_KEY);
+ progress.clear(discard);
+ refreshSavedSession();
+}
 const labels={front:'Front view',back:'Back view',side:'Left-side view',otherSide:'Right-side view'};
 const noteFor=id=>['temporalis','orbicularisOculi','parsPeripheralis','occipitofrontalis','rectusAbdominis','latissimusDorsi'].includes(id)?'This target uses a simplified original teaching model. See About the model for details.':'';
 for(const region of REGIONS){const option=document.createElement('option');option.value=region;option.textContent=region+' · '+QUESTIONS.filter(q=>q.region===region).length+' structures';$('regionSelect').append(option);}
@@ -28,7 +48,20 @@ function show(screen){for(const [name,element] of Object.entries(screens))elemen
 function setView(view){viewer.setView(view);$('orientation').textContent=labels[view];}
 function showMenu(){saveSession();show('menu');quiz=null;currentChoices=[];for(const t of viewer.anatomy.targets.values()){t.bones.forEach(m=>m.material=m.userData.baseMaterial||viewer.anatomy.boneMaterial);t.overlays.forEach(m=>m.visible=false);}viewer.current=null;viewer.whole();$('focusButton').disabled=true;$('targetHint').textContent='Explore the model';$('studySelect').value='';$('studyNote').hidden=true;refreshSavedSession();$('modeHeading').setAttribute('tabindex','-1');$('modeHeading').focus({preventScroll:true});}
 function start(mode,pool=null){
- if(!viewer)return;$('studyNote').hidden=true;$('studySelect').value='';lastMode=mode;lastPool=pool||QUESTIONS.filter(q=>$('regionSelect').value==='all'||q.region===$('regionSelect').value);quiz=new Quiz(mode,lastPool);show('quiz');renderQuestion();
+ if(!viewer)return;
+ const priority=pool?null:progress.reviewPool();
+ if(priority&&!priority.length)return;
+ if(study.enabled()&&getSavedSession()&&!window.confirm('Replace the unfinished quiz saved on this device?'))return;
+ $('studyNote').hidden=true;
+ $('studySelect').value='';
+ lastMode=mode;
+ lastPool=pool||priority||QUESTIONS.filter(q=>$('regionSelect').value==='all'||q.region===$('regionSelect').value);
+ quiz=new Quiz(mode,lastPool);
+ if(priority)quiz.deck=[...priority];
+ progress.start();
+ progress.leaveReview();
+ show('quiz');
+ renderQuestion();
 }
 function renderQuestion(savedChoices=null){
  const q=quiz.current;$('questionCount').textContent='Question '+(quiz.index+1)+' of '+quiz.deck.length;$('modeLabel').textContent=quiz.mode==='mc'?'Multiple choice':'Free response';$('progressBar').max=quiz.deck.length;$('progressBar').value=quiz.index;$('scoreChip').textContent=quiz.score+' / '+quiz.records.length+' correct';
@@ -44,7 +77,8 @@ function answer(text,skip=false){
  if(!quiz||quiz.answered)return;
  if(quiz.mode==='mc'&&!skip){const selected=[...$('choices').querySelectorAll('button')].find(button=>button.dataset.answer===text);if(selected){selected.classList.add('selected');selected.setAttribute('aria-pressed','true');}}
  if(!skip&&!String(text).trim()){$('feedback').hidden=false;$('feedback').className='feedback wrong';$('feedback').textContent='Type a structure name, or choose “I don’t know.”';$('freeAnswer').focus({preventScroll:true});return;}
- const record=quiz.answer(text,skip);if(!record)return;presentAnswer(record);saveSession();
+ const record=quiz.answer(text,skip);if(!record)return;presentAnswer(record);
+ saveSession({id:record.question.id,label:record.question.answer,correct:record.correct});
 }
 function presentAnswer(record){
  const q=record.question,text=record.provided,skip=record.skipped;
@@ -56,7 +90,8 @@ function presentAnswer(record){
 }
 function next(){if(!quiz||!quiz.answered)return;if(quiz.next())renderQuestion();else showResults();}
 function resume(){
- const saved=restoreSession(readLocal(SESSION_KEY));if(!saved||!viewer){refreshSavedSession();return;}
+ const saved=getSavedSession();if(!saved||!viewer){refreshSavedSession();return;}
+ progress.resume(saved);
  quiz=saved.quiz;lastMode=quiz.mode;lastPool=[...quiz.deck];
  const regions=new Set(quiz.deck.map(q=>q.region));$('regionSelect').value=regions.size===1?[...regions][0]:'all';
  show('quiz');renderQuestion(saved.choices);
@@ -65,11 +100,19 @@ function resume(){
 function showResults(){
  clearSavedSession();show('results');const percent=Math.round(100*quiz.score/quiz.deck.length);$('percentScore').textContent=percent+'%';$('percentScore').style.setProperty('--score',percent);$('rawScore').textContent=quiz.score+' of '+quiz.deck.length+' correct';$('resultSummary').textContent=percent>=90?'Excellent recall — your muscular anatomy is looking strong.':percent>=70?'Strong work — practice the missed structures to sharpen your recall.':'Keep building momentum — a focused round on missed structures will help.';$('missedButton').hidden=!quiz.missed.length;$('reviewHeading').textContent=quiz.missed.length?'Missed structures':'All structures identified';$('reviewList').replaceChildren();
  for(const q of quiz.missed){const card=document.createElement('article');card.className='review-item';const title=document.createElement('h4');title.textContent=q.answer;const p=document.createElement('p');p.textContent=q.note;const record=quiz.records.find(r=>r.question.id===q.id);if(record&&!record.skipped)p.textContent+=' Your answer: '+record.provided;const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Show on model';button.addEventListener('click',()=>{viewer.highlight(q.id,q.view,true);$('focusButton').disabled=false;$('targetHint').textContent=q.answer;$('orientation').textContent=labels[q.view];if(innerWidth<720)$('viewer').scrollIntoView({behavior:scrollBehavior(),block:'center'});});card.append(title,p,button);$('reviewList').append(card);}
+ const stats=study.enabled()?study.get(quizId).stats:{};
+ for(const [index,q] of quiz.missed.entries()){
+  const result=stats[q.id];
+  if(!result)continue;
+  const line=document.createElement('p');
+  line.textContent=`${accuracy(result)}% accuracy · ${result.correct}/${result.attempts} correct · ${mastered(result)?'Mastered':'Needs practice'}`;
+  $('reviewList').children[index].append(line);
+ }
  $('scoreChip').textContent=quiz.score+' / '+quiz.deck.length+' correct';$('resultsHeading').setAttribute('tabindex','-1');$('resultsHeading').focus({preventScroll:true});
 }
 $('mcModeButton').addEventListener('click',()=>start('mc'));$('freeModeButton').addEventListener('click',()=>start('free'));
-$('resumeButton').addEventListener('click',resume);$('clearSavedButton').addEventListener('click',clearSavedSession);
-$('rememberProgress').addEventListener('change',()=>{savePreferences();if($('rememberProgress').checked)saveSession();else clearSavedSession();refreshSavedSession();});
+$('resumeButton').addEventListener('click',resume);$('clearSavedButton').addEventListener('click',()=>clearSavedSession(true));
+$('rememberProgress').addEventListener('change',()=>{savePreferences();if($('rememberProgress').checked)saveSession();else removeLocal(SESSION_KEY);refreshSavedSession();});
 $('autoFocus').addEventListener('change',savePreferences);
 const scrollBehavior=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 $('jumpToModel').addEventListener('click',()=>$('viewer').scrollIntoView({behavior:scrollBehavior(),block:'center'}));
@@ -87,6 +130,7 @@ try {
  const anatomy=buildAnatomy(decodeModel(files[0],files[1]),decodeModel(files[2],files[3]));
  for(const q of QUESTIONS)if(!anatomy.targets.has(q.id))throw Error('A target is missing from the muscle model.');
  viewer=new Viewer($('viewer'),anatomy);viewer.setGhost($('ghostToggle').checked);$('loadMessage').hidden=true;document.querySelectorAll('.viewer-controls button,.viewer-controls input,#mcModeButton,#freeModeButton').forEach(b=>b.disabled=false);$('focusButton').disabled=true;refreshSavedSession();
+ if(studyAction()==='resume'&&getSavedSession())resume();
 } catch(error){console.error(error);showLoadError(location.protocol==='file:'?'Open this quiz through GitHub Pages or a local web server. See README.md in the download for local preview instructions.':'The 3D muscle model could not load. Refresh the page and check that WebGL is enabled and all quiz files were uploaded.');}
 
 for(const q of QUESTIONS){const option=document.createElement('option');option.value=q.id;option.textContent=q.answer;$('studySelect').append(option);}

@@ -7,7 +7,9 @@
   <title>RVHS Anatomy & Physiology Study Tools</title>
 
   <link rel="stylesheet" href="assets/styles/site.css?v=1.0.1">
-  <link rel="stylesheet" href="assets/styles/homepage.css?v=1.5.1-card">
+  <link rel="stylesheet" href="assets/styles/homepage.css?v=2.1.0">
+  <link rel="stylesheet" href="assets/study/style.css?v=2.1.0">
+  <script type="module" src="assets/study/home.mjs?v=2.1.0"></script>
 </head>
 
 <body class="study-home">
@@ -50,7 +52,7 @@
         </div>
       </div>
       <aside class="info-card" aria-labelledby="featured-title">
-        <div class="feature-top"><span class="feature-label">New in Unit 6</span><span class="release-label">v1.5.1</span></div>
+        <div class="feature-top"><span class="feature-label">Unit 6</span><span class="release-label">v2.1.0</span></div>
         <div class="feature-body">
           <div class="feature-image"><img src="digestive-system-quiz/images/digestive-anatomy.webp" width="1180" height="1560" alt="" loading="lazy"></div>
           <div>
@@ -59,22 +61,48 @@
             <p>Identify digestive organs and their parts. Practice recognizing both whole intestines and individual segments.</p>
           </div>
         </div>
-        <a class="quiz-link" href="#unit-6">Explore the new unit <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="quiz-link" href="#unit-6">Explore Unit 6 <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="release-link" href="#patch-notes">See what’s new in this patch <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </aside>
     </section>
 
-    <nav id="quiz-library" class="unit-picker" aria-labelledby="library-heading">
-      <div class="library-heading"><h2 id="library-heading">Choose your unit</h2><p>Pick a topic. Practice at your own pace.</p></div>
-      <div class="unit-jumps">
-        <a class="unit-jump unit-theme-1" href="#unit-1"><span class="jump-number" aria-hidden="true">01</span><span><span class="jump-label">Unit 1 · 2 quizzes</span><strong>Foundations</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="unit-jump unit-theme-2" href="#unit-2"><span class="jump-number" aria-hidden="true">02</span><span><span class="jump-label">Unit 2 · 2 quizzes</span><strong>Nervous system</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="unit-jump unit-theme-3" href="#unit-3"><span class="jump-number" aria-hidden="true">03</span><span><span class="jump-label">Unit 3 · 2 quizzes</span><strong>Skeletal system</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="unit-jump unit-theme-4" href="#unit-4"><span class="jump-number" aria-hidden="true">04</span><span><span class="jump-label">Unit 4 · 6 quizzes</span><strong>Muscular System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="unit-jump unit-theme-5" href="#unit-5"><span class="jump-number" aria-hidden="true">05</span><span><span class="jump-label">Unit 5 · 2 quizzes</span><strong>Cardiovascular System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="unit-jump unit-theme-6" href="#unit-6"><span class="jump-number" aria-hidden="true">06</span><span><span class="jump-label">Unit 6 · 1 quiz</span><strong>Digestive System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <section id="studyTools" class="study-tools-panel" aria-labelledby="studyToolsHeading" hidden>
+      <h2 id="studyToolsHeading">Your study progress</h2>
+      <a id="continueStudy" class="primary-link" hidden>Continue studying</a>
+      <div class="study-settings">
+        <label><input type="checkbox" id="saveStudyProgress"> Save study progress on this device</label>
+        <button class="study-button" id="clearStudyProgress" type="button">Clear saved progress</button>
       </div>
-    </nav>
+      <p id="studySaveStatus" class="study-status" role="status"></p>
+      <div id="studyReview" hidden>
+        <h3>Review missed structures</h3>
+        <p>Mastery takes at least 75% accuracy and two correct answers per structure.</p>
+        <div id="reviewGroups"></div>
+      </div>
+    </section>
+
+    <section id="quiz-library" aria-labelledby="library-heading">
+      <div id="quizSearchControls" class="quiz-search-controls" role="search" aria-label="Quiz library" hidden>
+        <label for="quizSearch">Search quizzes</label>
+        <div class="quiz-search-row">
+          <input id="quizSearch" type="search" placeholder="Search by quiz, unit, or structure" autocomplete="off">
+          <button class="study-button" id="clearQuizSearch" type="button">Clear search</button>
+        </div>
+        <p id="quizSearchStatus" class="study-status" role="status"></p>
+      </div>
+
+      <nav class="unit-picker" aria-labelledby="library-heading">
+        <div class="library-heading"><h2 id="library-heading">Choose your unit</h2><p>Pick a topic. Practice at your own pace.</p></div>
+        <div class="unit-jumps">
+          <a class="unit-jump unit-theme-1" href="#unit-1"><span class="jump-number" aria-hidden="true">01</span><span><span class="jump-label">Unit 1 · 2 quizzes</span><strong>Foundations</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="unit-jump unit-theme-2" href="#unit-2"><span class="jump-number" aria-hidden="true">02</span><span><span class="jump-label">Unit 2 · 2 quizzes</span><strong>Nervous system</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="unit-jump unit-theme-3" href="#unit-3"><span class="jump-number" aria-hidden="true">03</span><span><span class="jump-label">Unit 3 · 2 quizzes</span><strong>Skeletal system</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="unit-jump unit-theme-4" href="#unit-4"><span class="jump-number" aria-hidden="true">04</span><span><span class="jump-label">Unit 4 · 6 quizzes</span><strong>Muscular System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="unit-jump unit-theme-5" href="#unit-5"><span class="jump-number" aria-hidden="true">05</span><span><span class="jump-label">Unit 5 · 2 quizzes</span><strong>Cardiovascular System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="unit-jump unit-theme-6" href="#unit-6"><span class="jump-number" aria-hidden="true">06</span><span><span class="jump-label">Unit 6 · 1 quiz</span><strong>Digestive System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </nav>
+    </section>
 
     <section id="unit-1" class="unit-section unit-theme-1" aria-labelledby="unit-1-heading">
       <div class="section-heading">
@@ -91,7 +119,7 @@
           <h3>Anatomical Regions Quiz</h3>
           <p>
             Identify major anterior and posterior anatomical regions using a
-            visual diagram and target-dot prompts.
+            visual diagram and arrow prompts.
           </p>
 
           <div class="meta">
@@ -295,6 +323,18 @@
       <p class="patch-intro">The latest improvements to your study tools. Older releases are tucked below.</p>
 
       <div class="patch-list">
+        <article class="patch" id="version-2-1-0">
+          <div class="patch-top"><div class="patch-title">Search, Saved Quizzes &amp; Mastery Review</div><div class="patch-version">Version 2.1.0</div></div>
+          <ul>
+            <li>Search for a quiz by title, unit, or anatomy term.</li>
+            <li>Opt in to save your quiz on this device and continue from the homepage.</li>
+            <li>Review previously missed structures. Master a structure with at least 75% accuracy and two correct answers.</li>
+            <li>Identify individual structures on image quizzes with arrows and find the same controls across those quizzes.</li>
+          </ul>
+        </article>
+        <details class="patch-history">
+          <summary>Older patch notes (18 releases)</summary>
+          <div class="patch-list">
         <article class="patch" id="version-1-5-1">
           <div class="patch-top"><div class="patch-title">Digestive System Unit</div><div class="patch-version">Version 1.5.1</div></div>
           <ul>
@@ -303,9 +343,6 @@
             <li>Practice in multiple-choice or free-response mode, zoom in, read answer explanations, and retry missed structures.</li>
           </ul>
         </article>
-        <details class="patch-history">
-          <summary>Older patch notes (17 releases)</summary>
-          <div class="patch-list">
         <article class="patch" id="version-1-5-0">
           <div class="patch-top"><div class="patch-title">Cardiovascular System Unit</div><div class="patch-version">Version 1.5.0</div></div>
           <ul>

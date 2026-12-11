@@ -3,6 +3,8 @@ export const IMAGE_WIDTH = 1256;
 export const IMAGE_HEIGHT = 1792;
 export const QUESTIONS = [
   {
+    "id": "articular-cartilage",
+    "pointerFrom": [151, 19],
     "answer": "Articular cartilage",
     "point": [
       245,
@@ -17,6 +19,8 @@ export const QUESTIONS = [
     "blurb": "Covers the joint surfaces at the ends of the bone, reducing friction and absorbing shock."
   },
   {
+    "id": "red-bone-marrow",
+    "pointerFrom": [301, 214],
     "answer": "Red bone marrow",
     "point": [
       395,
@@ -30,6 +34,8 @@ export const QUESTIONS = [
     "blurb": "Produces blood cells. In this diagram it occupies spaces within the spongy bone near the upper end."
   },
   {
+    "id": "epiphyseal-line",
+    "pointerFrom": [316, 1537],
     "answer": "Epiphyseal line",
     "point": [
       410,
@@ -45,6 +51,8 @@ export const QUESTIONS = [
     "blurb": "The bony remnant of an epiphyseal growth plate after growth in length has stopped. It lies between the epiphysis and shaft."
   },
   {
+    "id": "marrow-cavity",
+    "pointerFrom": [869, 426],
     "answer": "Marrow cavity",
     "point": [
       775,
@@ -60,6 +68,8 @@ export const QUESTIONS = [
     "blurb": "The hollow space inside the diaphysis. It contains marrow; the empty right-hand section makes the cavity easy to see."
   },
   {
+    "id": "yellow-bone-marrow",
+    "pointerFrom": [355, 550],
     "answer": "Yellow bone marrow",
     "point": [
       449,
@@ -73,6 +83,8 @@ export const QUESTIONS = [
     "blurb": "Contains many fat cells and stores energy. It fills much of the medullary cavity of an adult long bone."
   },
   {
+    "id": "periosteum",
+    "pointerFrom": [406, 801],
     "answer": "Periosteum",
     "point": [
       500,
@@ -84,6 +96,8 @@ export const QUESTIONS = [
     "blurb": "The membrane covering the outer bone surface except at the articular cartilage. It carries vessels and nerves and helps bone grow in thickness and repair."
   },
   {
+    "id": "nutrient-foramen",
+    "pointerFrom": [370, 1031],
     "answer": "Nutrient foramen",
     "point": [
       464,
@@ -98,6 +112,8 @@ export const QUESTIONS = [
     "blurb": "An opening in compact bone through which blood vessels enter to supply the bone and marrow."
   },
   {
+    "id": "endosteum",
+    "pointerFrom": [380, 1191],
     "answer": "Endosteum",
     "point": [
       474,
@@ -112,6 +128,8 @@ export const QUESTIONS = [
     "blurb": "A thin membrane lining internal bone surfaces, including the medullary cavity. Its cells participate in bone remodeling."
   },
   {
+    "id": "compact-bone",
+    "pointerFrom": [303, 1281],
     "answer": "Compact bone",
     "point": [
       397,
@@ -126,6 +144,8 @@ export const QUESTIONS = [
     "blurb": "Dense bone forming the strong outer wall, especially thick around the shaft. It provides support and resists bending."
   },
   {
+    "id": "spongy-bone",
+    "pointerFrom": [313, 1474],
     "answer": "Spongy bone",
     "point": [
       407,
@@ -140,6 +160,8 @@ export const QUESTIONS = [
     "blurb": "A network of thin bony struts called trabeculae, prominent in the ends of a long bone. Marrow fills the spaces between them."
   },
   {
+    "id": "epiphysis",
+    "marker": "M 1004 55 H 1055 V 234 H 1004",
     "answer": "Epiphysis",
     "point": [
       1014,
@@ -161,6 +183,8 @@ export const QUESTIONS = [
     ]
   },
   {
+    "id": "diaphysis",
+    "marker": "M 875 234 H 920 V 1565 H 875",
     "answer": "Diaphysis",
     "point": [
       932,

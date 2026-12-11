@@ -1,5 +1,5 @@
-import { initDiagramQuiz } from '../assets/diagram-quiz/app.mjs';
-import { QUIZZES } from './data.mjs';
+import { initDiagramQuiz } from '../assets/diagram-quiz/app.mjs?v=2.1.0';
+import { QUIZZES } from './data.mjs?v=2.1.0';
 
 initDiagramQuiz({
   ...QUIZZES[document.body.dataset.quiz],
