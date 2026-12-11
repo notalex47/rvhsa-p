@@ -1,5 +1,5 @@
-import { accuracy, reviewOrder, study } from './progress.mjs';
-import { studyElement } from './ui.mjs';
+import { accuracy, reviewOrder, study } from './progress.mjs?v=2.1.0-settings';
+import { studyElement } from './ui.mjs?v=2.1.0-settings';
 
 const get = id => document.getElementById(id);
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -35,6 +35,7 @@ const resetSearch = get('clearQuizSearch');
 function filterQuizzes() {
   const query = normalize(search.value);
   const words = query ? query.split(' ') : [];
+  document.body.classList.toggle('is-searching', words.length > 0);
   let shown = 0;
   for (const { unit, cards } of units) {
     let unitMatches = 0;
@@ -58,10 +59,17 @@ search.addEventListener('input', async () => {
   }
   filterQuizzes();
 });
-resetSearch.addEventListener('click', () => {
+function clearSearch() {
   search.value = '';
   filterQuizzes();
   search.focus();
+}
+resetSearch.addEventListener('click', clearSearch);
+search.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && search.value) {
+    event.preventDefault();
+    clearSearch();
+  }
 });
 for (const link of document.querySelectorAll('a[href^="#unit-"]')) {
   link.addEventListener('click', () => {
@@ -73,15 +81,12 @@ for (const link of document.querySelectorAll('a[href^="#unit-"]')) {
 get('quizSearchControls').hidden = false;
 filterQuizzes();
 
-const remember = get('saveStudyProgress');
-const studyStatus = get('studySaveStatus');
 const continueStudy = get('continueStudy');
 const reviewPanel = get('studyReview');
 const reviewGroups = get('reviewGroups');
 
 function updateStudyPanel() {
   const enabled = study.enabled();
-  remember.checked = enabled;
   const entries = quizzes.map(quiz => {
     const data = enabled ? study.get(quiz.id) : { session: null, stats: {} };
     return { ...quiz, ...data, session: data.session ?? study.getLegacySession(quiz.id) };
@@ -115,18 +120,7 @@ function updateStudyPanel() {
   reviewPanel.hidden = reviewGroups.children.length === 0;
 }
 
-remember.addEventListener('change', () => {
-  const ok = study.setEnabled(remember.checked);
-  studyStatus.textContent = ok ? (remember.checked ? 'Study progress will be saved on this device.' : 'Study progress saving is off.')
-    : 'Study progress could not be saved on this device.';
-  updateStudyPanel();
-});
-get('clearStudyProgress').addEventListener('click', () => {
-  if (!window.confirm('Clear saved quiz attempts and mastery history on this device?')) return;
-  studyStatus.textContent = study.clearAll() ? 'Saved study progress was cleared.' : 'Saved study progress could not be cleared.';
-  updateStudyPanel();
-});
 window.addEventListener('pageshow', updateStudyPanel);
 window.addEventListener('storage', updateStudyPanel);
-get('studyTools').hidden = false;
+window.addEventListener('study-settings-change', updateStudyPanel);
 updateStudyPanel();

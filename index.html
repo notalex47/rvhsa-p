@@ -6,10 +6,13 @@
   <meta name="theme-color" content="#173b67">
   <title>RVHS Anatomy & Physiology Study Tools</title>
 
+  <script src="assets/study/theme.js?v=2.1.0-settings"></script>
   <link rel="stylesheet" href="assets/styles/site.css?v=1.0.1">
-  <link rel="stylesheet" href="assets/styles/homepage.css?v=2.1.0">
-  <link rel="stylesheet" href="assets/study/style.css?v=2.1.0">
-  <script type="module" src="assets/study/home.mjs?v=2.1.0"></script>
+  <link rel="stylesheet" href="assets/styles/homepage.css?v=2.1.0-settings">
+  <link rel="stylesheet" href="assets/study/style.css?v=2.1.0-settings">
+  <script type="module" src="assets/study/home.mjs?v=2.1.0-settings"></script>
+  <link rel="stylesheet" href="assets/styles/theme.css?v=2.1.0-settings">
+  <script type="module" src="assets/study/settings.mjs?v=2.1.0-settings"></script>
 </head>
 
 <body class="study-home">
@@ -43,13 +46,19 @@
         <h1 id="page-title">Anatomy &amp;<br>Physiology <span>Practice, one structure at a time.</span></h1>
         <p>Build your recall with visual quizzes. Identify a structure, check your
           answer, and come back to the concepts that need another look.</p>
-        <div class="study-modes" aria-label="Available practice modes">
-          <span>Multiple choice</span><span>Free response</span>
+        <div id="quizSearchControls" class="quiz-search-controls" role="search" aria-label="Quiz library" hidden>
+          <label for="quizSearch">Search quizzes</label>
+          <div class="quiz-search-row">
+            <input id="quizSearch" type="search" placeholder="Quiz, unit, or structure" autocomplete="off">
+            <button class="study-button" id="clearQuizSearch" type="button" aria-label="Clear search">Clear</button>
+          </div>
+          <p id="quizSearchStatus" class="study-status" role="status"></p>
         </div>
         <div class="hero-actions">
-          <a class="primary-link" href="#quiz-library">Find a quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="browse-link" href="#quiz-library">Browse units</a>
           <span class="library-count">6 units <span aria-hidden="true">·</span> 15 quizzes</span>
         </div>
+        <a id="continueStudy" class="primary-link" hidden>Continue studying</a>
       </div>
       <aside class="info-card" aria-labelledby="featured-title">
         <div class="feature-top"><span class="feature-label">Unit 6</span><span class="release-label">v2.1.0</span></div>
@@ -66,31 +75,13 @@
       </aside>
     </section>
 
-    <section id="studyTools" class="study-tools-panel" aria-labelledby="studyToolsHeading" hidden>
-      <h2 id="studyToolsHeading">Your study progress</h2>
-      <a id="continueStudy" class="primary-link" hidden>Continue studying</a>
-      <div class="study-settings">
-        <label><input type="checkbox" id="saveStudyProgress"> Save study progress on this device</label>
-        <button class="study-button" id="clearStudyProgress" type="button">Clear saved progress</button>
-      </div>
-      <p id="studySaveStatus" class="study-status" role="status"></p>
-      <div id="studyReview" hidden>
-        <h3>Review missed structures</h3>
-        <p>Mastery takes at least 75% accuracy and two correct answers per structure.</p>
-        <div id="reviewGroups"></div>
-      </div>
-    </section>
+    <details id="studyReview" class="study-tools-panel" hidden>
+      <summary>Review missed structures</summary>
+      <p>Mastery takes at least 75% accuracy and two correct answers per structure.</p>
+      <div id="reviewGroups"></div>
+    </details>
 
     <section id="quiz-library" aria-labelledby="library-heading">
-      <div id="quizSearchControls" class="quiz-search-controls" role="search" aria-label="Quiz library" hidden>
-        <label for="quizSearch">Search quizzes</label>
-        <div class="quiz-search-row">
-          <input id="quizSearch" type="search" placeholder="Search by quiz, unit, or structure" autocomplete="off">
-          <button class="study-button" id="clearQuizSearch" type="button">Clear search</button>
-        </div>
-        <p id="quizSearchStatus" class="study-status" role="status"></p>
-      </div>
-
       <nav class="unit-picker" aria-labelledby="library-heading">
         <div class="library-heading"><h2 id="library-heading">Choose your unit</h2><p>Pick a topic. Practice at your own pace.</p></div>
         <div class="unit-jumps">
@@ -326,8 +317,8 @@
         <article class="patch" id="version-2-1-0">
           <div class="patch-top"><div class="patch-title">Search, Saved Quizzes &amp; Mastery Review</div><div class="patch-version">Version 2.1.0</div></div>
           <ul>
-            <li>Search for a quiz by title, unit, or anatomy term.</li>
-            <li>Opt in to save your quiz on this device and continue from the homepage.</li>
+            <li>Search by quiz title, unit, or anatomy term right from the top of the homepage.</li>
+            <li>Study progress saves on this device by default. Open Settings to pause saving, clear progress, or choose a light or dark theme.</li>
             <li>Review previously missed structures. Master a structure with at least 75% accuracy and two correct answers.</li>
             <li>Identify individual structures on image quizzes with arrows and find the same controls across those quizzes.</li>
           </ul>
@@ -571,7 +562,8 @@
   </main>
 
   <footer>
-    RVHS Anatomy &amp; Physiology Study Tools
+    <p>RVHS Anatomy &amp; Physiology Study Tools</p>
+    <a class="coffee-link" href="https://venmo.com/u/northstar47"><strong>Buy me a coffee!</strong> <span>@northstar47 on Venmo</span></a>
   </footer>
 </body>
 </html>

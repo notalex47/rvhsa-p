@@ -36,7 +36,7 @@ python3 -m http.server 8080
 
 Open <http://localhost:8080/>. Use HTTP instead of opening HTML files directly: the 3D quizzes load ES modules, JSON manifests, and binary geometry. A modern browser with WebGL is needed for the 3D viewers.
 
-There is no build step, package installation, account requirement, or backend API. Models, diagrams, Three.js, and OrbitControls are bundled locally; the quizzes have no runtime CDN dependencies. Optional study progress stays in the current browser. Enable **Save study progress on this device** on the homepage to resume unfinished quizzes and revisit missed structures. A target is mastered after at least two correct answers and at least 75% accuracy across graded attempts. Missed targets that need practice appear in order of lowest accuracy, with the least recently practiced first for ties.
+There is no build step, package installation, account requirement, or backend API. Models, diagrams, Three.js, and OrbitControls are bundled locally; the quizzes have no runtime CDN dependencies. Study progress saves in the current browser by default so students can resume unfinished quizzes and revisit missed structures. Use **Settings** to pause saving, clear local progress, or choose System, Light, or Dark appearance. A target is mastered after at least two correct answers and at least 75% accuracy across graded attempts. Missed targets that need practice appear in order of lowest accuracy, with the least recently practiced first for ties.
 
 Keep the quiz folders and `assets/` in their existing relative positions. The muscular 3D viewer also loads bone data from `skeletal-system-quiz/`, so copying its folder alone is insufficient.
 
@@ -73,7 +73,8 @@ GitHub history supplies the three previously missing dates and corrects five dat
 
 ### 2.1.0 · Search, Saved Quizzes & Mastery Review
 
-- Search by quiz, unit, or anatomy term and resume unfinished quizzes from the homepage.
+- Search by quiz, unit, or anatomy term from the top of the homepage and resume unfinished quizzes.
+- Save progress on this device by default. Use Settings to opt out, clear saved progress, or choose System, Light, or Dark appearance.
 - Track accuracy on the device and prioritize missed structures until the student reaches at least 75% accuracy and two correct answers.
 - Use consistent arrows for individual image targets and shared image quiz controls. Both 3D quizzes keep their original models and highlighting.
 

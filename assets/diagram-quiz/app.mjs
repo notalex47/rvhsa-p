@@ -1,7 +1,7 @@
 import { shuffle, choicesFor, acceptsAnswer, pointerPaths } from './core.mjs?v=2.1.0';
 import { restoreDiagramSession } from './session.mjs';
-import { exitStudyAction, newRunId, study, studyAction, studyReviewPool } from '../study/progress.mjs';
-import { mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs';
+import { exitStudyAction, newRunId, study, studyAction, studyReviewPool } from '../study/progress.mjs?v=2.1.0-settings';
+import { mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs?v=2.1.0-settings';
 
 export function initDiagramQuiz(quiz, resultMessages = {}) {
   const { width, height, questions, minDiagramWidth = 520 } = quiz;
@@ -70,7 +70,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  function showMenu() {
+  function refreshMenu() {
     reviewPool = review ? studyReviewPool(quizId, questions) : [];
     updateReviewPrompt(review ? reviewPool.length : null);
     const saved = savedRun();
@@ -79,6 +79,10 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     const disable = review && !reviewPool.length;
     get('mcModeButton').disabled = disable;
     get('freeModeButton').disabled = disable;
+  }
+
+  function showMenu() {
+    refreshMenu();
     show(menu);
     get('menuTitle').focus({ preventScroll: true });
   }
@@ -257,7 +261,8 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   }
 
   document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat ||
+        event.target.closest('.settings-trigger, .settings-dialog')) return;
     if (!quizScreen.classList.contains('hidden') && run.mode === 'mc' && !run.answered && /^[1-4]$/.test(event.key)) {
       event.preventDefault();
       choiceList.children[Number(event.key) - 1]?.click();
@@ -276,6 +281,13 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     run.index++;
     run.answered = false;
     renderQuestion();
+  });
+  window.addEventListener('study-settings-change', event => {
+    if (!menu.classList.contains('hidden')) refreshMenu();
+    if (event.detail?.enabledChanged && !quizScreen.classList.contains('hidden') && study.enabled()) {
+      const existing = study.get(quizId).session;
+      if (!existing || existing.runId === run.runId) save({ start: !existing });
+    }
   });
   if (studyAction() === 'resume' && savedRun()) resume();
   else showMenu();

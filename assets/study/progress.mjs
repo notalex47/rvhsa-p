@@ -41,7 +41,11 @@ export function createStudyStore(getStorage = () => globalThis.localStorage, now
   }
 
   const keyFor = quizId => PREFIX + 'quiz:' + quizId;
-  const enabled = () => read(preferenceKey) === true;
+  function enabled() {
+    try {
+      return getStorage().getItem(preferenceKey) !== 'false';
+    } catch { return false; }
+  }
   const setEnabled = value => write(preferenceKey, value);
 
   function get(quizId) {
@@ -77,20 +81,30 @@ export function createStudyStore(getStorage = () => globalThis.localStorage, now
         }
       };
     }
-    return write(keyFor(quizId), { version: 1, ...data, session: { ...session, updatedAt: now() } });
+    const saved = write(keyFor(quizId), { version: 1, ...data, session: { ...session, updatedAt: now() } });
+    if (saved && start) removeLegacySession(quizId);
+    return saved;
+  }
+
+  function removeLegacySession(quizId) {
+    const legacy = legacySessions[quizId];
+    if (!legacy) return true;
+    try {
+      getStorage().removeItem(legacy.session);
+      return true;
+    } catch { return false; }
   }
 
   function clearSession(quizId, runId) {
     const data = get(quizId);
-    if (data.session && (!runId || data.session.runId === runId)) {
-      return write(keyFor(quizId), { version: 1, ...data, session: null });
-    }
-    return true;
+    if (runId && data.session?.runId !== runId) return true;
+    if (data.session && !write(keyFor(quizId), { version: 1, ...data, session: null })) return false;
+    return removeLegacySession(quizId);
   }
 
   function getLegacySession(quizId) {
     const keys = legacySessions[quizId];
-    if (!keys || read(keys.preferences)?.remember !== true) return null;
+    if (!enabled() || !keys || read(keys.preferences)?.remember === false) return null;
     const session = read(keys.session);
     return session?.schema === 1 ? session : null;
   }

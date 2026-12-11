@@ -43,8 +43,7 @@ test('every question is recorded once and duplicate labels have separate histori
   const first = { id: firstId, correct: false, label: 'Femoral (anterior view)' };
   const second = { id: otherId, correct: true, label: 'Femoral (posterior view)' };
   const answered = { ...initial, answered: true, answers: [{ correct: false }] };
-  assert.equal(store.save(quiz, initial, { start: true }), false);
-  assert.equal(store.setEnabled(true), true);
+  assert.equal(store.enabled(), true);
   assert.equal(store.save(quiz, initial, { start: true }), true);
   store.save(quiz, answered, { outcome: first });
   store.save(quiz, { ...answered, answers: [{ correct: true }] }, { outcome: { ...first, correct: true } });
@@ -78,6 +77,29 @@ test('stale sessions cannot overwrite a newer run, and clear preserves settings'
   assert.equal(store.get(quiz).session, null);
   assert.equal(store.enabled(), true);
   assert.ok(storage.getItem(legacy.preferences));
+});
+
+test('explicit opt-out stops writes and hides legacy sessions until saving is enabled again', () => {
+  const { storage, store } = memoryStore();
+  const model = 'muscular-system-3d-quiz';
+  const legacy = legacySessions[model];
+  storage.setItem(legacy.session, JSON.stringify({ schema: 1 }));
+  assert.ok(store.getLegacySession(model));
+
+  store.save(quiz, initial, { start: true });
+  store.setEnabled(false);
+  const reopened = createStudyStore(() => storage);
+  assert.equal(reopened.enabled(), false);
+  assert.equal(reopened.getLegacySession(model), null);
+  assert.equal(reopened.save(quiz, { ...initial, index: 1 }), false);
+  assert.equal(reopened.get(quiz).session.index, 0);
+  assert.ok(storage.getItem(legacy.session));
+
+  reopened.setEnabled(true);
+  assert.ok(reopened.getLegacySession(model));
+  reopened.save(model, initial, { start: true });
+  assert.equal(reopened.get(model).session.runId, initial.runId);
+  assert.equal(storage.getItem(legacy.session), null);
 });
 
 test('diagram restore keeps the deck and answer choices and rejects old target IDs', () => {
