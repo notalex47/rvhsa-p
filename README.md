@@ -71,18 +71,21 @@ This history uses the repository's GitHub commits, merged pull requests, and [ho
 
 GitHub history supplies the three previously missing dates and corrects five dates from the older homepage notes: 1.2.1 to September 21, 1.3.0 to October 1, 1.3.3 to October 2, and 1.3.4–1.3.5 to October 3, 2026. Early versions originally appeared as 1.0, 1.1, 2.0, 2.1, 2.2, and 3.0; the [October 1 numbering change](https://github.com/notalex47/rvhsa-p/commit/30d9a52809ad65c5be156b956cbfa465f0eacb32) renamed those same releases to 1.1.0, 1.1.1, 1.2.0, 1.2.1, 1.2.2, and 1.3.0. The dates follow the original changes, rather than the later renaming.
 
-### 3.1.0 · Personalized course dashboard
+### 3.1.0 · December 11, 2026 · Personalized Course Dashboard
 
-Start with Foundations or continue the latest practice on this browser. Browse six illustrated units, review misses by unit or open **My progress** to see mastery across the course. Opening a unit does not change the recommendation. Turn off progress saving to use the introductory dashboard.
+- Start with Foundations or continue the latest practice on this browser.
+- Browse six illustrated units, review misses by unit or open **My progress** to see mastery across the course.
+- Opening a unit does not change the recommendation.
+- Turn off progress saving to use the introductory dashboard.
 
-### 3.0.0 · RVHS study library redesign
+### 3.0.0 · December 11, 2026 · RVHS Study Library Redesign
 
 - Filter the illustrated library by unit or search across units. Start or resume a quiz directly, or use **Choose mode** for free response.
 - Expand diagrams, use **I don’t know** to reveal an answer and add it to missed practice, and review structures from the sidebar.
 - Use the same compact practice layout across all 15 quizzes. Camera angles and extra 3D viewing preferences are under **Camera angles & options**.
 - Saved progress, mastery history, and appearance preferences carry over on the same device and origin.
 
-### 2.1.0 · Search, Saved Quizzes & Mastery Review
+### 2.1.0 · December 11, 2026 · Search, Saved Quizzes & Mastery Review
 
 - Search by quiz, unit, or anatomy term from the top of the homepage. Start a quiz or resume an unfinished attempt in one click. The homepage shows the last-opened quiz, starting with Anatomical Regions on a new device.
 - Save progress on this device by default. Use Settings to opt out, clear saved progress, or choose System, Light, or Dark appearance.
@@ -91,7 +94,7 @@ Start with Foundations or continue the latest practice on this browser. Browse s
 
 [Homepage patch note](index.html#version-2-1-0)
 
-### 1.5.1 · Digestive System Unit
+### 1.5.1 · December 10, 2026 · Digestive System Unit
 
 - Add orange-themed Unit 6 with a 26-target Digestive System Quiz based on the supplied reference.
 - Shade each whole intestine for organ-level questions. Use pointers and a separate prompt when students need to identify one specific part.
@@ -99,7 +102,7 @@ Start with Foundations or continue the latest practice on this browser. Browse s
 
 [Homepage patch note](index.html#version-1-5-1)
 
-### 1.5.0 · Cardiovascular System Unit
+### 1.5.0 · December 10, 2026 · Cardiovascular System Unit
 
 - Add blue-themed Unit 5 with Heart Anatomy (13 structures) and Cardiac Conduction (7 structures), using unlabeled illustrations based on the supplied references.
 - Reuse the diagram quiz engine for multiple choice, free response, arrow targets, zoom, answer explanations, and missed-structure practice.
