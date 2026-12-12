@@ -4,7 +4,7 @@ const header = document.querySelector('.quiz-header-nav, .study-home .header-inn
 const trigger = document.createElement('button');
 trigger.type = 'button';
 trigger.className = 'settings-trigger';
-trigger.textContent = 'Settings';
+trigger.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.1 2.2 3.5-2 2v4l2 2-2.2 3.5-2.5-1.1-2 .9L14 22h-4l-.7-2.8-2-.9-2.5 1.1-2.2-3.5 2-2v-4l-2-2 2.2-3.5 2.5 1.1 2-.9Z"/><circle cx="12" cy="12" r="3"/></svg>Settings';
 trigger.setAttribute('aria-haspopup', 'dialog');
 trigger.setAttribute('aria-controls', 'siteSettings');
 header.append(trigger);
@@ -89,3 +89,18 @@ window.addEventListener('pageshow', event => {
   notifyStudyChange();
 });
 refreshSettings();
+
+// Keep the unit link as the fallback for bookmarks and new tabs.
+if (!document.body.classList.contains('study-home')) {
+  const library = new URL('../../',import.meta.url);
+  try {
+    const previous = new URL(document.referrer);
+    if (previous.origin === library.origin &&
+        [library.pathname,library.pathname + 'index.html'].includes(previous.pathname) &&
+        sessionStorage.getItem('rvhs-return')) {
+      for (const link of document.querySelectorAll('.all-quizzes-link, .quiz-library-action[href*="#unit-"]')) {
+        link.hash = 'return';
+      }
+    }
+  } catch { /* Empty referrer or unavailable session storage. */ }
+}

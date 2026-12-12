@@ -3,317 +3,236 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173b67">
+  <meta name="theme-color" content="#13294b">
   <title>RVHS Anatomy & Physiology Study Tools</title>
 
-  <script src="assets/study/theme.js?v=2.1.0-settings"></script>
-  <link rel="stylesheet" href="assets/styles/site.css?v=1.0.1">
-  <link rel="stylesheet" href="assets/styles/homepage.css?v=2.1.0-recent">
-  <link rel="stylesheet" href="assets/study/style.css?v=2.1.0-settings">
-  <script type="module" src="assets/study/home.mjs?v=2.1.0-recent"></script>
-  <link rel="stylesheet" href="assets/styles/theme.css?v=2.1.0-settings">
-  <script type="module" src="assets/study/settings.mjs?v=2.1.0-recent"></script>
+  <script src="assets/study/theme.js?v=3.0.0"></script>
+  <link rel="stylesheet" href="assets/styles/site.css?v=3.0.0">
+  <link rel="stylesheet" href="assets/styles/homepage.css?v=3.0.0">
+  <link rel="stylesheet" href="assets/study/style.css?v=3.0.0">
+  <script type="module" src="assets/study/home.mjs?v=3.0.0"></script>
+  <link rel="stylesheet" href="assets/styles/theme.css?v=3.0.0">
+  <script type="module" src="assets/study/settings.mjs?v=3.0.0"></script>
 </head>
 
 <body class="study-home">
   <a class="skip-link" href="#quiz-library">Skip to quiz library</a>
-  <div class="top-banner">
-    Bugs? Suggestions? Email me &rarr; <a href="mailto:2165873@jeffcoschools.us">2165873@jeffcoschools.us</a>
-  </div>
-
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="./" aria-label="RVHS Anatomy and Physiology home">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 7C12 4 7 4 3 6v21c4-2 9-2 13 1 4-3 9-3 13-1V6c-4-2-9-2-13 1Zm0 0v21" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-        <span>RVHS <span class="brand-sub">Anatomy &amp; Physiology</span></span>
-      </a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#unit-1">Unit 1</a>
-        <a href="#unit-2">Unit 2</a>
-        <a href="#unit-3">Unit 3</a>
-        <a href="#unit-4">Unit 4</a>
-        <a href="#unit-5">Unit 5</a>
-        <a href="#unit-6">Unit 6</a>
-        <a href="#patch-notes">Patch Notes</a>
-      </nav>
+  <aside id="sidebar" aria-label="Study navigation">
+    <a href="#quiz-library" class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M2 29 16 7l7 11 7-15 16 26M1 23h14l4-5 5 18 5-13h18"/></svg><span>RVHS<small>Anatomy &amp; Physiology</small></span></a>
+    <nav aria-label="Library">
+      <a href="#quiz-library"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All quizzes</a>
+      <a href="#review"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l4 2"/></svg>Review missed <b id="missedCount">0</b></a>
+      <h2>Units</h2>
+      <a href="#unit-1" aria-label="Unit 1 · Foundations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 9l10 2 10-2M12 11v4m-5 7 5-7 5 7"/></svg>Foundations<small>01</small></a>
+      <a href="#unit-2" aria-label="Unit 2 · Nervous System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5c-1-5-8-3-7 2-4 1-4 7-1 8-2 6 6 9 8 4 2 5 10 2 8-4 3-1 3-7-1-8 1-5-6-7-7-2v14M5 7l2 2m12-2-2 2M4 15l3-1m13 1-3-1"/></svg>Nervous System<small>02</small></a>
+      <a href="#unit-3" aria-label="Unit 3 · Skeletal System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 13l7-7c-2-4 5-6 6-1 5 1 3 8-1 6l-7 7c2 4-5 6-6 1-5-1-3-8 1-6Z"/></svg>Skeletal System<small>03</small></a>
+      <a href="#unit-4" aria-label="Unit 4 · Muscular System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18c0-4 3-14 5-15h4l1 4-5 1 1 6c5-6 13-4 12 3-2 5-14 6-18 1ZM9 14l-1 2"/></svg>Muscular System<small>04</small></a>
+      <a href="#unit-5" aria-label="Unit 5 · Cardiovascular"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 4 13C-2 6 7 0 12 6c5-6 14 0 8 7ZM2 12h6l2-3 3 6 2-3h7"/></svg>Cardiovascular<small>05</small></a>
+      <a href="#unit-6" aria-label="Unit 6 · Digestive System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2v5c0 4 4 5 5 2 2-6 10-4 9 4-1 7-7 9-12 6-3-2-5 0-5 3H2c0-6 4-8 7-7M12 2v4l1 3"/></svg>Digestive System<small>06</small></a>
+    </nav>
+    <div class="support">
+      <a href="#patch-notes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 8h10M7 12h10M7 16h5"/></svg>What’s new</a>
+      <a href="mailto:2165873@jeffcoschools.us"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Send feedback</a>
     </div>
-  </header>
-
-  <main>
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-card">
-        <span class="eyebrow">Your anatomy study library</span>
-        <h1 id="page-title">Anatomy &amp;<br>Physiology <span>Practice, one structure at a time.</span></h1>
-        <p>Build your recall with visual quizzes. Identify a structure, check your
-          answer, and come back to the concepts that need another look.</p>
-        <div id="quizSearchControls" class="quiz-search-controls" role="search" aria-label="Quiz library" hidden>
-          <label for="quizSearch">Search quizzes</label>
-          <div class="quiz-search-row">
-            <input id="quizSearch" type="search" placeholder="Quiz, unit, or structure" autocomplete="off">
-            <button class="study-button" id="clearQuizSearch" type="button" aria-label="Clear search">Clear</button>
-          </div>
-          <p id="quizSearchStatus" class="study-status" role="status"></p>
-        </div>
-        <div class="hero-actions">
-          <a class="browse-link" href="#quiz-library">Browse units</a>
-          <span class="library-count">6 units <span aria-hidden="true">·</span> 15 quizzes</span>
-        </div>
-        <a id="continueStudy" class="primary-link" hidden>Continue studying</a>
+  </aside>
+  <button id="dismiss" aria-label="Close navigation" hidden></button>
+  <main id="quiz-library" tabindex="-1">
+    <header class="header-inner">
+      <button id="drawer" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1>Quiz library</h1>
+      <div class="search" role="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg>
+        <input id="quizSearch" type="search" placeholder="Search quizzes, units, or structures…" aria-label="Search quizzes, units, or structures">
+        <button id="clearQuizSearch" aria-label="Clear search" hidden>×</button>
       </div>
-      <aside class="info-card" aria-labelledby="practiceTitle">
-        <div class="feature-top"><span id="practiceUnit" class="feature-label">Unit 1 · Quiz 1</span><span class="release-label">v2.1.0</span></div>
-        <div class="feature-body">
-          <div class="feature-image"><img id="practicePreview" src="anatomy-regions-quiz/quiz_diagram.png" alt="" loading="lazy"></div>
-          <div>
-            <span id="practiceContext" class="eyebrow">Start here</span>
-            <h2 id="practiceTitle">Anatomical Regions Quiz</h2>
-            <p id="practiceDescription">Identify major anterior and posterior anatomical regions using a visual diagram and arrow prompts.</p>
-          </div>
-        </div>
-        <a id="practiceLink" class="quiz-link" href="anatomy-regions-quiz/?study=start" aria-label="Start Anatomical Regions Quiz"><span>Start quiz</span> <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="release-link" href="#patch-notes">See what’s new in this patch <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </aside>
-    </section>
-
-    <details id="studyReview" class="study-tools-panel" hidden>
-      <summary>Review missed structures</summary>
-      <p>Mastery takes at least 75% accuracy and two correct answers per structure.</p>
+    </header>
+    <a id="continueStudy" hidden></a>
+    <section id="studyReview" hidden>
+      <h2>Review missed structures</h2>
+      <p>Master each structure with at least two correct answers and 75% accuracy.</p>
       <div id="reviewGroups"></div>
-    </details>
-
-    <section id="quiz-library" aria-labelledby="library-heading">
-      <nav class="unit-picker" aria-labelledby="library-heading">
-        <div class="library-heading"><h2 id="library-heading">Choose your unit</h2><p>Pick a topic. Practice at your own pace.</p></div>
-        <div class="unit-jumps">
-          <a class="unit-jump unit-theme-1" href="#unit-1"><span class="jump-number" aria-hidden="true">01</span><span><span class="jump-label">Unit 1 · 2 quizzes</span><strong>Foundations</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="unit-jump unit-theme-2" href="#unit-2"><span class="jump-number" aria-hidden="true">02</span><span><span class="jump-label">Unit 2 · 2 quizzes</span><strong>Nervous system</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="unit-jump unit-theme-3" href="#unit-3"><span class="jump-number" aria-hidden="true">03</span><span><span class="jump-label">Unit 3 · 2 quizzes</span><strong>Skeletal system</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="unit-jump unit-theme-4" href="#unit-4"><span class="jump-number" aria-hidden="true">04</span><span><span class="jump-label">Unit 4 · 6 quizzes</span><strong>Muscular System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="unit-jump unit-theme-5" href="#unit-5"><span class="jump-number" aria-hidden="true">05</span><span><span class="jump-label">Unit 5 · 2 quizzes</span><strong>Cardiovascular System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="unit-jump unit-theme-6" href="#unit-6"><span class="jump-number" aria-hidden="true">06</span><span><span class="jump-label">Unit 6 · 1 quiz</span><strong>Digestive System</strong></span><svg class="jump-arrow link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </div>
-      </nav>
     </section>
-
-    <section id="unit-1" class="unit-section unit-theme-1" aria-labelledby="unit-1-heading">
-      <div class="section-heading">
-        <div class="section-title">
-          <span class="unit-number" aria-hidden="true">01</span>
-          <div><span class="eyebrow">Unit 1</span><h2 id="unit-1-heading">Foundations</h2><p>Foundational terminology and the organization of the human body.</p></div>
-        </div>
-        <div class="unit-badge">2 quizzes</div>
-      </div>
-
+    <section id="catalog">
+      <div class="catalog-heading"><h2 id="library-heading">All quizzes</h2><span role="status" id="quizSearchStatus"></span></div>
       <div class="quiz-grid">
-        <article class="quiz-card" data-preview="anatomy-regions-quiz/quiz_diagram.png">
-          <div class="label">Unit 1 · Quiz 1</div>
-          <h3>Anatomical Regions Quiz</h3>
-          <p>
-            Identify major anterior and posterior anatomical regions using a
-            visual diagram and arrow prompts.
-          </p>
-
-          <div class="meta">
-            <span>37 questions</span>
+        <article class="quiz-card" data-unit="1" data-count="37" data-description="Identify major anterior and posterior anatomical regions using a visual diagram and arrow prompts.">
+          <div class="art"><img src="assets/thumbs/anatomy-regions-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 1 · Foundations</div>
+            <h3>Anatomical Regions</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 37 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="anatomy-regions-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="anatomy-regions-quiz/" aria-label="Choose mode for Anatomical Regions">Choose mode</a></div>
           </div>
-
-          <a class="quiz-link" href="anatomy-regions-quiz/?study=start" aria-label="Open Anatomical Regions Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </article>
-
-        <article class="quiz-card" data-preview="body-cavities-quiz/body-cavities.png">
-          <div class="label">Unit 1 · Quiz 2</div>
-          <h3>Body Cavities Quiz</h3>
-          <p>
-            Review the major body cavities and related structures using lateral
-            and anterior views of the human body.
-          </p>
-
-          <div class="meta">
-            <span>12 questions</span>
+        <article class="quiz-card" data-unit="1" data-count="12" data-description="Review the major body cavities and related structures using lateral and anterior views of the human body.">
+          <div class="art"><img src="assets/thumbs/body-cavities-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 1 · Foundations</div>
+            <h3>Body Cavities</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 12 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="body-cavities-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="body-cavities-quiz/" aria-label="Choose mode for Body Cavities">Choose mode</a></div>
           </div>
-
-          <a class="quiz-link" href="body-cavities-quiz/?study=start" aria-label="Open Body Cavities Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </article>
+        <article class="quiz-card" data-unit="2" data-count="13" data-description="Identify lobes, cortical landmarks, and brainstem structures on a lateral brain diagram. Review their functions after each answer.">
+          <div class="art"><img src="assets/thumbs/brain-lateral-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 2 · Nervous System</div>
+            <h3>Brain Anatomy</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 13 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="brain-lateral-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="brain-lateral-quiz/" aria-label="Choose mode for Brain Anatomy">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="2" data-count="6" data-description="Find six key structures involved in memory, emotion, and body regulation. Learn what each one does after answering.">
+          <div class="art"><img src="assets/thumbs/limbic-system-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 2 · Nervous System</div>
+            <h3>Limbic System</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 6 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="limbic-system-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="limbic-system-quiz/" aria-label="Choose mode for Limbic System">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="3" data-count="42" data-description="Rotate an anatomical skeleton and identify the highlighted bones, cartilage, and landmarks. Zoom in for a closer look.">
+          <div class="art model"><img src="assets/thumbs/skeletal-system-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 3 · Skeletal System</div>
+            <h3>Skeletal System 3D</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10"/></svg>3D model <span>·</span> 42 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="skeletal-system-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="skeletal-system-quiz/" aria-label="Choose mode for Skeletal System 3D">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="3" data-count="12" data-description="Look inside a long bone to identify its regions, marrow, coverings, and tissue. Review explanations and revisit missed structures.">
+          <div class="art"><img src="assets/thumbs/long-bone-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 3 · Skeletal System</div>
+            <h3>Long Bone Anatomy</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 12 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="long-bone-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="long-bone-quiz/" aria-label="Choose mode for Long Bone Anatomy">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="4" data-count="9" data-description="Trace muscle organization from the whole muscle to a myofibril.">
+          <div class="art"><img src="assets/thumbs/muscle-organization.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 4 · Muscular System</div>
+            <h3>Skeletal Muscle Organization</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 9 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="muscular-system-quiz/muscle-organization/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="muscular-system-quiz/muscle-organization/" aria-label="Choose mode for Skeletal Muscle Organization">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="4" data-count="9" data-description="Explore the coverings and cellular structures within a fascicle.">
+          <div class="art"><img src="assets/thumbs/fascicle-anatomy.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 4 · Muscular System</div>
+            <h3>Fascicle Anatomy</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 9 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="muscular-system-quiz/fascicle-anatomy/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="muscular-system-quiz/fascicle-anatomy/" aria-label="Choose mode for Fascicle Anatomy">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="4" data-count="11" data-description="Identify a muscle fiber, its nerve and blood supply, and its internal structures.">
+          <div class="art"><img src="assets/thumbs/muscle-fiber.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 4 · Muscular System</div>
+            <h3>Muscle Fiber Anatomy</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 11 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="muscular-system-quiz/muscle-fiber/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="muscular-system-quiz/muscle-fiber/" aria-label="Choose mode for Muscle Fiber Anatomy">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="4" data-count="13" data-description="Look inside a muscle fiber to study its membranes, triad, and contractile units.">
+          <div class="art"><img src="assets/thumbs/fiber-details.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 4 · Muscular System</div>
+            <h3>Muscle Fiber Details</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 13 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="muscular-system-quiz/fiber-details/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="muscular-system-quiz/fiber-details/" aria-label="Choose mode for Muscle Fiber Details">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="4" data-count="10" data-description="Learn sarcomere boundaries, bands, zones, and filament organization.">
+          <div class="art"><img src="assets/thumbs/sarcomere.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 4 · Muscular System</div>
+            <h3>Sarcomere and Filaments</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 10 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="muscular-system-quiz/sarcomere/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="muscular-system-quiz/sarcomere/" aria-label="Choose mode for Sarcomere and Filaments">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="4" data-count="25" data-description="Identify 25 essential muscles. Rotate the body, explore each muscle in study mode, and practice with complete muscle highlights.">
+          <div class="art model"><img src="assets/thumbs/muscular-system-3d-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 4 · Muscular System</div>
+            <h3>Muscular System 3D</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10"/></svg>3D model <span>·</span> 25 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="muscular-system-3d-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="muscular-system-3d-quiz/" aria-label="Choose mode for Muscular System 3D">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="5" data-count="13" data-description="Identify the chambers, valves, and major vessels that guide blood through the heart.">
+          <div class="art"><img src="assets/thumbs/heart-anatomy.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 5 · Cardiovascular</div>
+            <h3>Heart Anatomy</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 13 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="cardiovascular-system-quiz/heart-anatomy/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="cardiovascular-system-quiz/heart-anatomy/" aria-label="Choose mode for Heart Anatomy">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="5" data-count="7" data-description="Identify the nodes and pathways that coordinate the heartbeat.">
+          <div class="art"><img src="assets/thumbs/cardiac-conduction.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 5 · Cardiovascular</div>
+            <h3>Cardiac Conduction</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 7 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="cardiovascular-system-quiz/cardiac-conduction/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="cardiovascular-system-quiz/cardiac-conduction/" aria-label="Choose mode for Cardiac Conduction">Choose mode</a></div>
+          </div>
+        </article>
+        <article class="quiz-card" data-unit="6" data-count="26" data-description="Identify digestive structures from the mouth to the anus, including both whole intestines and their individual parts.">
+          <div class="art"><img src="assets/thumbs/digestive-system-quiz.webp" alt="" loading="lazy"></div>
+          <div class="content">
+            <div class="label">Unit 6 · Digestive System</div>
+            <h3>Digestive System</h3>
+            <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l6-6 4 4 3-3 5 5M17 8h.01"/></svg>Diagram <span>·</span> 26 questions</div>
+            <div class="history" hidden></div>
+            <div class="actions"><a class="quiz-link" href="digestive-system-quiz/?study=start"><span>Start quiz</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+              <a class="choose" href="digestive-system-quiz/" aria-label="Choose mode for Digestive System">Choose mode</a></div>
+          </div>
         </article>
       </div>
     </section>
 
-    <section id="unit-2" class="unit-section unit-theme-2" aria-labelledby="unit-2-heading">
-      <div class="section-heading">
-        <div class="section-title">
-          <span class="unit-number" aria-hidden="true">02</span>
-          <div><span class="eyebrow">Unit 2</span><h2 id="unit-2-heading">Nervous system</h2><p>Explore brain anatomy and the structures of the limbic system.</p></div>
-        </div>
-        <div class="unit-badge">2 quizzes</div>
-      </div>
-
-      <div class="quiz-grid">
-        <article class="quiz-card" data-preview="brain-lateral-quiz/brain-lateral.png">
-          <div class="label">Unit 2 · Quiz 1</div>
-          <h3>Brain Anatomy Quiz</h3>
-          <p>
-            Identify lobes, cortical landmarks, and brainstem structures
-            on a lateral brain diagram. Review their functions after each answer.
-          </p>
-
-          <div class="meta">
-            <span>13 questions</span>
-            <span>Structure explanations</span>
-          </div>
-
-          <a class="quiz-link" href="brain-lateral-quiz/?study=start" aria-label="Open Brain Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-
-        <article class="quiz-card" data-preview="limbic-system-quiz/limbic-system.png">
-          <div class="label">Unit 2 · Quiz 2</div>
-          <h3>Limbic System Quiz</h3>
-          <p>
-            Find six key structures involved in memory, emotion, and body
-            regulation. Learn what each one does after answering.
-          </p>
-          <div class="meta">
-            <span>6 questions</span>
-            <span>Structure explanations</span>
-          </div>
-          <a class="quiz-link" href="limbic-system-quiz/?study=start" aria-label="Open Limbic System Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-      </div>
-    </section>
-
-    <section id="unit-3" class="unit-section unit-theme-3" aria-labelledby="unit-3-heading">
-      <div class="section-heading">
-        <div class="section-title">
-          <span class="unit-number" aria-hidden="true">03</span>
-          <div><span class="eyebrow">Unit 3</span><h2 id="unit-3-heading">Skeletal system</h2><p>Explore bones in 3D and learn the structures inside a long bone.</p></div>
-        </div>
-        <div class="unit-badge">2 quizzes</div>
-      </div>
-      <div class="quiz-grid">
-        <article class="quiz-card">
-          <div class="label">Unit 3 · Quiz 1</div>
-          <h3>Skeletal System 3D Quiz</h3>
-          <p>Rotate an anatomical skeleton and identify the highlighted bones,
-            cartilage, and landmarks. Zoom in for a closer look.</p>
-          <div class="meta">
-            <span>42 structures</span><span>Rotatable 3D model</span>
-            <span>Structure explanations</span>
-          </div>
-          <a class="quiz-link" href="skeletal-system-quiz/?study=start" aria-label="Open Skeletal System 3D Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="quiz-card" data-preview="long-bone-quiz/long-bone.png">
-          <div class="card-top"><div class="label">Unit 3 · Quiz 2</div><span class="new-badge">New</span></div>
-          <h3>Long Bone Anatomy Quiz</h3>
-          <p>Look inside a long bone to identify its regions, marrow, coverings,
-            and tissue. Review explanations and revisit missed structures.</p>
-          <div class="meta">
-            <span>12 structures</span><span>Visual identification</span>
-            <span>Structure explanations</span>
-          </div>
-          <a class="quiz-link" href="long-bone-quiz/?study=start" aria-label="Open Long Bone Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-      </div>
-    </section>
-
-    <section id="unit-4" class="unit-section unit-theme-4" aria-labelledby="unit-4-heading">
-      <div class="section-heading">
-        <div class="section-title"><span class="unit-number" aria-hidden="true">04</span>
-          <div><span class="eyebrow">Unit 4</span><h2 id="unit-4-heading">Muscular System</h2><p>Study five diagrams and identify 25 major muscles on a rotatable 3D body.</p></div>
-        </div>
-        <div class="unit-badge">6 quizzes</div>
-      </div>
-      <div class="quiz-grid">
-        <article class="quiz-card" data-preview="muscular-system-quiz/images/muscle-organization.webp">
-          <div class="label">Unit 4 · Quiz 1</div>
-          <h3>Skeletal Muscle Organization Quiz</h3>
-          <p>Trace muscle organization from the whole muscle to a myofibril.</p>
-          <div class="meta"><span>9 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/muscle-organization/?study=start" aria-label="Open Skeletal Muscle Organization Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="quiz-card" data-preview="muscular-system-quiz/images/fascicle-anatomy.webp">
-          <div class="label">Unit 4 · Quiz 2</div>
-          <h3>Fascicle Anatomy Quiz</h3>
-          <p>Explore the coverings and cellular structures within a fascicle.</p>
-          <div class="meta"><span>9 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/fascicle-anatomy/?study=start" aria-label="Open Fascicle Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="quiz-card" data-preview="muscular-system-quiz/images/muscle-fiber.webp">
-          <div class="label">Unit 4 · Quiz 3</div>
-          <h3>Muscle Fiber Anatomy Quiz</h3>
-          <p>Identify a muscle fiber, its nerve and blood supply, and its internal structures.</p>
-          <div class="meta"><span>11 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/muscle-fiber/?study=start" aria-label="Open Muscle Fiber Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="quiz-card" data-preview="muscular-system-quiz/images/fiber-details.webp">
-          <div class="label">Unit 4 · Quiz 4</div>
-          <h3>Muscle Fiber Details Quiz</h3>
-          <p>Look inside a muscle fiber to study its membranes, triad, and contractile units.</p>
-          <div class="meta"><span>13 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/fiber-details/?study=start" aria-label="Open Muscle Fiber Details Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="quiz-card" data-preview="muscular-system-quiz/images/sarcomere.webp">
-          <div class="label">Unit 4 · Quiz 5</div>
-          <h3>Sarcomere and Filaments Quiz</h3>
-          <p>Learn sarcomere boundaries, bands, zones, and filament organization.</p>
-          <div class="meta"><span>10 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-quiz/sarcomere/?study=start" aria-label="Open Sarcomere and Filaments Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="quiz-card">
-          <div class="card-top"><div class="label">Unit 4 · Quiz 6</div><span class="new-badge">New</span></div>
-          <h3>Muscular System 3D Quiz</h3>
-          <p>Identify 25 essential muscles. Rotate the body, explore each muscle in study mode, and practice with complete muscle highlights.</p>
-          <div class="meta"><span>25 structures</span><span>Rotatable 3D model</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="muscular-system-3d-quiz/?study=start" aria-label="Open Muscular System 3D Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-      </div>
-    </section>
-
-    <section id="unit-5" class="unit-section unit-theme-5" aria-labelledby="unit-5-heading">
-      <div class="section-heading">
-        <div class="section-title"><span class="unit-number" aria-hidden="true">05</span>
-          <div><span class="eyebrow">Unit 5</span><h2 id="unit-5-heading">Cardiovascular System</h2><p>Study how blood moves through the heart and how electrical signals coordinate each heartbeat.</p></div>
-        </div>
-        <div class="unit-badge">2 quizzes</div>
-      </div>
-      <div class="quiz-grid">
-        <article class="quiz-card" data-preview="cardiovascular-system-quiz/images/heart-anatomy.webp">
-          <div class="label">Unit 5 · Quiz 1</div>
-          <h3>Heart Anatomy Quiz</h3>
-          <p>Identify the chambers, valves, and major vessels that guide blood through the heart.</p>
-          <div class="meta"><span>13 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="cardiovascular-system-quiz/heart-anatomy/?study=start" aria-label="Open Heart Anatomy Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-        <article class="quiz-card" data-preview="cardiovascular-system-quiz/images/cardiac-conduction.webp">
-          <div class="label">Unit 5 · Quiz 2</div>
-          <h3>Cardiac Conduction Quiz</h3>
-          <p>Identify the nodes and pathways that coordinate the heartbeat.</p>
-          <div class="meta"><span>7 structures</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="cardiovascular-system-quiz/cardiac-conduction/?study=start" aria-label="Open Cardiac Conduction Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-      </div>
-    </section>
-
-    <section id="unit-6" class="unit-section unit-theme-6" aria-labelledby="unit-6-heading">
-      <div class="section-heading">
-        <div class="section-title"><span class="unit-number" aria-hidden="true">06</span>
-          <div><span class="eyebrow">Unit 6</span><h2 id="unit-6-heading">Digestive System</h2><p>Study the organs that process food and absorb nutrients.</p></div>
-        </div>
-        <div class="unit-badge">1 quiz</div>
-      </div>
-      <div class="quiz-grid">
-        <article class="quiz-card" data-preview="digestive-system-quiz/images/digestive-anatomy.webp">
-          <div class="label">Unit 6 · Quiz 1</div>
-          <h3>Digestive System Quiz</h3>
-          <p>Identify digestive structures from the mouth to the anus, including both whole intestines and their individual parts.</p>
-          <div class="meta"><span>26 targets</span><span>Multiple choice &amp; free response</span></div>
-          <a class="quiz-link" href="digestive-system-quiz/?study=start" aria-label="Open Digestive System Quiz">Start quiz <svg class="link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </article>
-      </div>
-    </section>
-
-    <section id="patch-notes" class="patch-notes" aria-labelledby="patch-heading">
+    <section id="patch-notes" class="patch-notes" hidden aria-labelledby="patch-heading">
       <h2 id="patch-heading">Patch Notes</h2>
       <p class="patch-intro">The latest improvements to your study tools. Older releases are tucked below.</p>
 
       <div class="patch-list">
+        <article class="patch" id="version-3-0-0">
+          <div class="patch-top"><div class="patch-title">A new RVHS study library</div><div class="patch-version">Version 3.0.0</div></div>
+          <ul><li>Browse illustrated quizzes by unit, resume your latest round or choose an answer mode.</li>
+          <li>Expand diagrams, reveal a tricky answer and review missed structures in one place.</li></ul>
+        </article>
         <article class="patch" id="version-2-1-0">
           <div class="patch-top"><div class="patch-title">Search, Saved Quizzes &amp; Mastery Review</div><div class="patch-version">Version 2.1.0</div></div>
           <ul>
@@ -564,6 +483,7 @@
 
   <footer>
     <p>RVHS Anatomy &amp; Physiology Study Tools</p>
+    <p>3D previews adapted from BodyParts3D © The Database Center for Life Science · <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a></p>
     <a class="coffee-link" href="https://venmo.com/u/northstar47"><strong>Buy me a coffee!</strong> <span>@northstar47 on Venmo</span></a>
   </footer>
 </body>

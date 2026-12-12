@@ -2,7 +2,7 @@
 
 A browser-based study library for RVHS Anatomy & Physiology students. Practice identifying structures on unlabeled diagrams and interactive 3D models, check answers, and revisit topics that need more work. The site emphasizes active recall: multiple choice helps with recognition, while free response asks students to name a structure without answer choices.
 
-The current library is **version 2.1.0**, with **15 quizzes across six units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
+The current library is **version 3.0.0**, with **15 quizzes across six units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
 
 ## Quiz library
 
@@ -54,7 +54,7 @@ Keep the quiz folders and `assets/` in their existing relative positions. The mu
 Run the existing diagram and skeletal-model checks from the repository root with Node.js:
 
 ```sh
-node --test assets/study/progress.test.mjs long-bone-quiz/core.test.mjs muscular-system-quiz/core.test.mjs cardiovascular-system-quiz/data.test.mjs digestive-system-quiz/data.test.mjs skeletal-system-quiz/model.test.mjs
+node --test assets/study/library.test.mjs assets/study/progress.test.mjs long-bone-quiz/core.test.mjs muscular-system-quiz/core.test.mjs cardiovascular-system-quiz/data.test.mjs digestive-system-quiz/data.test.mjs skeletal-system-quiz/model.test.mjs
 ```
 
 Run the muscular 3D model, answer, scoring, and session checks separately:
@@ -70,6 +70,13 @@ These checks cover question sets, diagram targets, answer aliases, randomized ch
 This history uses the repository's GitHub commits, merged pull requests, and [homepage patch notes](index.html#patch-notes). The repository has no formal GitHub Releases or version tags. Dates below identify when the corresponding changes first reached `main`, using **America/Denver** time; they are not independently verified deployment or chat dates. Follow-up work kept under an existing version is described within that version. Each entry links to its supporting GitHub record.
 
 GitHub history supplies the three previously missing dates and corrects five dates from the older homepage notes: 1.2.1 to September 21, 1.3.0 to October 1, 1.3.3 to October 2, and 1.3.4–1.3.5 to October 3, 2026. Early versions originally appeared as 1.0, 1.1, 2.0, 2.1, 2.2, and 3.0; the [October 1 numbering change](https://github.com/notalex47/rvhsa-p/commit/30d9a52809ad65c5be156b956cbfa465f0eacb32) renamed those same releases to 1.1.0, 1.1.1, 1.2.0, 1.2.1, 1.2.2, and 1.3.0. The dates follow the original changes, rather than the later renaming.
+
+### 3.0.0 · RVHS study library redesign
+
+- Filter the illustrated library by unit or search across units. Start or resume a quiz directly, or use **Choose mode** for free response.
+- Expand diagrams, use **I don’t know** to reveal an answer and add it to missed practice, and review structures from the sidebar.
+- Use the same compact practice layout across all 15 quizzes. Camera angles and extra 3D viewing preferences are under **Camera angles & options**.
+- Saved progress, mastery history, and appearance preferences carry over on the same device and origin.
 
 ### 2.1.0 · Search, Saved Quizzes & Mastery Review
 
@@ -296,6 +303,8 @@ GitHub history supplies the three previously missing dates and corrects five dat
 **GitHub record:** [First quiz and diagram upload](https://github.com/notalex47/rvhsa-p/commit/cb392f1f8f4ddbd9697ca3a9ae51e658ff283428), [quiz-folder move](https://github.com/notalex47/rvhsa-p/commit/2a02023bfda37fd4223943400529778c09c881ed), and [root homepage](https://github.com/notalex47/rvhsa-p/commit/ccd8abb7792973a39de392397dffaa1e94434891), all August 24. This original release was later recorded as 1.0, then renamed 1.1.0.
 
 ## Licensing and model attribution
+
+The locally bundled [Inter font](assets/styles/Inter-LICENSE.txt) is distributed under the SIL Open Font License 1.1. Model thumbnails are cropped renders of the bundled BodyParts3D adaptations and retain their CC BY-SA 2.1 Japan license.
 
 The site's software is covered by the root [MIT license](LICENSE.txt). Bundled anatomical model geometry and adaptations carry their own **CC BY-SA 2.1 Japan** attribution and terms; the software license does not replace them. Three.js and OrbitControls are distributed under MIT.
 

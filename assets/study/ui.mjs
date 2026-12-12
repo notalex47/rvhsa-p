@@ -36,14 +36,16 @@ export function showMissedStructures(container, questions, quizId) {
   const list = studyElement('ul');
   for (const question of questions) {
     const item = studyElement('li');
-    item.append(studyElement('strong', question.label ?? question.answer));
-    if (question.blurb) item.append(studyElement('p', question.blurb));
+    const details = studyElement('details');
+    item.append(details);
+    details.append(studyElement('summary', question.label ?? question.answer));
+    if (question.blurb) details.append(studyElement('p', question.blurb));
     const result = Object.hasOwn(stats, question.id) ? stats[question.id] : null;
     if (result) {
-      item.append(studyElement('p',
+      details.append(studyElement('p',
         `${accuracy(result)}% accuracy · ${result.correct}/${result.attempts} correct · ${mastered(result) ? 'Mastered' : 'Needs practice'}`));
     }
     list.append(item);
   }
-  container.append(studyElement('h3', 'Missed this round'), list);
+  container.append(studyElement('h3', 'Missed this round · ' + questions.length), list);
 }

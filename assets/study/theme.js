@@ -8,7 +8,7 @@
   function apply() {
     const dark = preference === 'dark' || (preference === 'system' && system.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0e1a28' : '#173b67');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b192e' : '#13294b');
   }
 
   function read() {

@@ -1,18 +1,19 @@
+@font-face { font-family: Inter; src: url(Inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 /* Shared RVHS Anatomy & Physiology design system.
    Page styles remain responsible for quiz diagrams and other specialized layouts. */
 :root {
   color-scheme: light;
 
   /* Brand and semantic palette */
-  --brand-navy: #173b67;
+  --brand-navy: #13294b;
   --brand-blue: #286da8;
   --brand-blue-dark: #174b78;
-  --brand-blue-soft: #e8f2fb;
-  --color-bg: #eef4fa;
+  --brand-blue-soft: #eaf4fb;
+  --color-bg: #f5f7fa;
   --color-surface: #ffffff;
   --color-text: #18344f;
-  --color-muted: #637c91;
-  --color-border: #d4e2ed;
+  --color-muted: #52647a;
+  --color-border: #c4ced4;
   --color-focus: #d18218;
   --color-success: #24744f;
   --color-success-bg: #e6f6ed;
@@ -23,7 +24,8 @@
   --button-bg-hover: var(--brand-blue-soft);
   --button-border: #bfd9ed;
   --button-text: var(--brand-blue-dark);
-  --button-primary-bg: var(--brand-blue);
+  --carolina: #7bafd4;
+  --button-primary-bg: #13294b;
   --button-primary-hover: var(--brand-blue-dark);
   --button-primary-text: #ffffff;
 
@@ -64,9 +66,9 @@
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
-  --radius-xl: 1.375rem;
+  --radius-xl: 1rem;
   --shadow-sm: 0 4px 18px rgb(23 59 103 / 10%);
-  --shadow-card: 0 16px 40px rgb(23 59 103 / 10%);
+  --shadow-card: 0 3px 12px rgb(19 41 75 / 6%);
   --shadow: var(--shadow-card);
   --content-width: 1120px;
   --content-width-wide: 1380px;
