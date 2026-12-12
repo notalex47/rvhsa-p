@@ -46,3 +46,8 @@ export function choicesFor(question, questions) {
   const distractors = [...new Set([...related, ...other].map(item => item.answer))].slice(0, 3);
   return shuffle([question.answer, ...distractors]);
 }
+
+export function gradeAnswer(question, mode, provided, skipped = false) {
+  const correct = !skipped && (mode === 'mc' ? provided === question.answer : acceptsAnswer(question, provided));
+  return { provided: provided.slice(0, 160), correct, skipped };
+}

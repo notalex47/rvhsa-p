@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
- <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#173b67">
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#13294b">
  <title>Skeletal System 3D Quiz · RVHS Anatomy &amp; Physiology</title>
- <script src="../assets/study/theme.js?v=2.1.0-settings"></script>
- <link rel="stylesheet" href="style.css?v=1.3.5">
- <link rel="stylesheet" href="../assets/styles/site.css?v=1.0.1">
-  <link rel="stylesheet" href="../assets/styles/quiz-interactions.css">
- <link rel="stylesheet" href="../assets/study/style.css?v=2.1.0-settings">
-  <link rel="stylesheet" href="../assets/styles/theme.css?v=2.1.0-settings">
-  <script type="module" src="../assets/study/settings.mjs?v=2.1.0-recent"></script>
+ <script src="../assets/study/theme.js?v=3.0.0"></script>
+ <link rel="stylesheet" href="style.css?v=3.0.0">
+ <link rel="stylesheet" href="../assets/styles/site.css?v=3.0.0">
+  <link rel="stylesheet" href="../assets/styles/quiz-interactions.css?v=3.0.0">
+ <link rel="stylesheet" href="../assets/study/style.css?v=3.0.0">
+  <link rel="stylesheet" href="../assets/styles/theme.css?v=3.0.0">
+  <script type="module" src="../assets/study/settings.mjs?v=3.0.0"></script>
+  <link rel="stylesheet" href="../assets/styles/workspace.css?v=3.0.0">
 </head>
 <body>
  <header class="site-header">
@@ -17,7 +18,7 @@
    <nav class="quiz-header-nav" aria-label="Quiz navigation">
     <a class="quiz-brand" href="../">RVHS Anatomy &amp; Physiology</a>
     <span class="quiz-breadcrumb">Unit 3 · Skeletal system</span>
-    <a class="all-quizzes-link" href="../#unit-3">All quizzes</a>
+    <a class="all-quizzes-link" href="../#unit-3">← Library</a>
    </nav>
    <div class="quiz-heading-row">
     <div class="quiz-heading"><h1>Skeletal System <span>3D Quiz</span></h1><p class="header-sub">Turn the skeleton. Find the structure. Make it stick.</p></div>
@@ -31,10 +32,12 @@
     <div class="viewer-heading"><span><i class="target-dot"></i> <span id="targetHint">Explore the model</span></span><span class="viewer-tag">3D • Rotate &amp; zoom</span></div>
     <div id="viewer" class="viewer" tabindex="0" aria-label="Skeleton viewer. Arrow keys rotate, plus and minus zoom."><div id="loadMessage" class="load-message" role="status">Loading your skeleton…</div><span class="orientation" id="orientation">Front view</span></div>
     <div class="viewer-controls" aria-label="Model controls">
-     <div class="control-row"><button type="button" data-view="front" disabled>Front</button><button type="button" data-view="back" disabled>Back</button><button type="button" data-view="side" disabled>Left side</button><button type="button" data-view="otherSide" disabled>Right side</button></div>
      <div class="control-row"><button id="focusButton" type="button" disabled>Focus target</button><button id="wholeButton" type="button" disabled>Whole skeleton</button><button id="resetView" type="button" disabled>Reset view</button><button id="rotateLeft" type="button" aria-label="Rotate left" disabled>↶</button><button id="rotateRight" type="button" aria-label="Rotate right" disabled>↷</button><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button></div>
+     <details class="camera"><summary>Camera angles &amp; options</summary>
+     <div class="control-row"><button type="button" data-view="front" disabled>Front</button><button type="button" data-view="back" disabled>Back</button><button type="button" data-view="side" disabled>Left side</button><button type="button" data-view="otherSide" disabled>Right side</button></div>
      <div class="check-row"><label><input id="ghostToggle" type="checkbox" disabled> X-ray view</label><label><input id="autoFocus" type="checkbox" checked> Auto-focus questions</label></div>
      <p class="viewer-help">Drag to rotate · scroll or pinch to zoom · right-drag / two-finger drag to pan</p>
+     </details>
      <button id="backToQuestion" class="mobile-jump" type="button" hidden>Back to question ↓</button>
     </div>
    </section>
@@ -62,7 +65,7 @@
     </section>
     <section id="resultsScreen" class="panel" aria-labelledby="resultsHeading" hidden>
      <span class="eyebrow">Practice complete</span><h2 id="resultsHeading">Your results</h2><div id="percentScore" class="score-big">0%</div><p id="rawScore"></p><p id="resultSummary"></p>
-     <div class="result-actions"><button id="retryButton" class="primary" type="button">Try another shuffle</button><button id="missedButton" class="secondary" type="button">Practice missed structures</button><a class="quiz-library-action" href="../index.html#quizzes">Return to quiz library</a><button id="menuButton" class="secondary" type="button">Choose a mode</button></div>
+     <div class="result-actions"><button id="retryButton" class="primary" type="button">Try another shuffle</button><button id="missedButton" class="secondary" type="button">Practice missed structures</button><a class="quiz-library-action" href="../#unit-3">Return to quiz library</a><button id="menuButton" class="secondary" type="button">Choose a mode</button></div>
      <h3 id="reviewHeading">Review</h3><div id="reviewList" class="review-list"></div>
     </section>
    </div>
@@ -70,6 +73,6 @@
   <details class="about"><summary>About the model &amp; anatomy references</summary><p>Bone surfaces come from BodyParts3D 4.0. Colored surface regions identify the ilium, ischium, pubis, acromion, transverse processes, and femoral condyles. Orange perimeter markers identify the eye sockets and anterior nasal aperture. The coccyx, pubic symphysis, and lower costal cartilages for ribs 8–10 are simplified original supplements. These region boundaries and supplements are teaching approximations. False ribs include pairs 8–12; floating ribs (11–12) form a subset.</p><p><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a>, (c) The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC Attribution-Share Alike 2.1 Japan</a>. Adapted geometry is distributed under the same license. Rendering: <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> (MIT).</p><p>Anatomy references: OpenStax Anatomy and Physiology 2e — <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull" target="_blank" rel="noopener">skull</a>, <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column" target="_blank" rel="noopener">vertebral column</a>, <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage" target="_blank" rel="noopener">thoracic cage</a>, <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle" target="_blank" rel="noopener">shoulder girdle</a>, <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb" target="_blank" rel="noopener">upper limb</a>, <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis" target="_blank" rel="noopener">pelvis</a>, and <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb" target="_blank" rel="noopener">lower limb</a>.</p></details>
  </main><footer>RVHS Anatomy &amp; Physiology Study Tools</footer>
  <noscript><p class="noscript">Enable JavaScript to use the 3D quiz.</p></noscript>
- <script type="module" src="app.mjs?v=2.1.0-recent"></script>
+ <script type="module" src="app.mjs?v=3.0.0"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-import { shuffle, choicesFor, acceptsAnswer, pointerPaths } from './core.mjs?v=2.1.0';
+import { shuffle, choicesFor, gradeAnswer, pointerPaths } from './core.mjs?v=3.0.0';
 import { restoreDiagramSession } from './session.mjs';
 import { exitStudyAction, launchFromLibrary, newRunId, study, studyAction, studyReviewPool, trackQuizOpen } from '../study/progress.mjs?v=2.1.0-recent';
-import { mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs?v=2.1.0-recent';
+import { mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs?v=3.0.0';
 
 export function initDiagramQuiz(quiz, resultMessages = {}) {
-  const { width, height, questions, minDiagramWidth = 520 } = quiz;
+  const { width, height, questions } = quiz;
   const quizId = document.body.dataset.studyQuiz;
   trackQuizOpen(quizId);
   const byId = new Map(questions.map(question => [question.id, question]));
@@ -30,7 +30,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   let reviewPool = [];
 
   const missedList = studyElement('section', '', 'study-misses');
-  results.querySelector('.results-actions').before(missedList);
+  results.querySelector('.results-actions').after(missedList);
   const savedPanel = studyElement('div', '', 'study-saved');
   const savedSummary = studyElement('p');
   const notice = studyElement('p');
@@ -115,7 +115,9 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
 
   function positionDiagram() {
     if (quizScreen.classList.contains('hidden') || !currentQuestion()) return;
-    wrap.style.width = `${Math.max(minDiagramWidth, diagram.clientWidth - 12) * zoomLevels[zoomIndex]}px`;
+    const fit = Math.min(diagram.clientWidth - 12, (diagram.clientHeight - 12) * width / height);
+    wrap.style.width = Math.floor(fit * zoomLevels[zoomIndex]) + 'px';
+    mark(currentQuestion());
     const [x, y] = currentQuestion().point;
     diagram.scrollLeft = x / width * wrap.clientWidth - diagram.clientWidth / 2 + 6;
     diagram.scrollTop = y / height * wrap.clientHeight - diagram.clientHeight / 2 + 6;
@@ -127,12 +129,25 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   get('zoomIn').addEventListener('click', () => { zoomIndex++; positionDiagram(); });
   get('zoomOut').addEventListener('click', () => { zoomIndex--; positionDiagram(); });
   get('resetView').addEventListener('click', () => { zoomIndex = 0; positionDiagram(); });
-  let panelWidth = 0;
-  new ResizeObserver(([entry]) => {
-    if (entry.contentRect.width === panelWidth) return;
-    panelWidth = entry.contentRect.width;
-    positionDiagram();
-  }).observe(diagram);
+  new ResizeObserver(positionDiagram).observe(diagram);
+  const column = diagram.parentElement;
+  const layout = column.parentElement;
+  const dialog = studyElement('dialog', '', 'expanded-diagram');
+  dialog.setAttribute('aria-label', 'Expanded anatomy diagram');
+  document.body.append(dialog);
+  const expand = get('expandDiagram');
+  expand.onclick = () => {
+    if (dialog.open) return dialog.close();
+    dialog.append(column);
+    expand.textContent = 'Close';
+    dialog.showModal();
+    expand.focus();
+  };
+  dialog.onclose = () => {
+    layout.prepend(column);
+    expand.textContent = 'Expand';
+    expand.focus();
+  };
   image.addEventListener('load', positionDiagram);
 
   function mark(question) {
@@ -143,7 +158,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
       wrap.querySelector('.marker-halo').setAttribute('d', question.marker);
       return;
     }
-    const { stem, head } = pointerPaths(question, width / 1000);
+    const { stem, head } = pointerPaths(question, width / Math.max(1, wrap.clientWidth));
     get('pointerStem').setAttribute('d', stem);
     get('pointerHead').setAttribute('d', head);
     wrap.querySelector('.pointer-stem-halo').setAttribute('d', stem);
@@ -159,6 +174,8 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   }
 
   function renderQuestion({ restoring = false, start = false } = {}) {
+    if (innerWidth <= 900 && !start && !restoring) column.scrollIntoView({ block: 'start' });
+    get('skipButton').disabled = false;
     const question = currentQuestion();
     const multipleChoice = run.mode === 'mc';
     if (!restoring) run.choices = multipleChoice ? choicesFor(question, questions) : [];
@@ -170,15 +187,14 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
       get('questionTitle').textContent = prompt.title;
       get('questionInstruction').textContent = prompt.instruction;
     }
-    get('progressFill').style.width = `${((run.index + 1) / run.deck.length) * 100}%`;
-    scoreChip.textContent = run.answers.length ? `${score()}/${run.answers.length}` : '0';
-    mark(question);
+    get('progressFill').style.width = `${(run.answers.length / run.deck.length) * 100}%`;
+    scoreChip.textContent = `${score()}/${run.answers.length} correct`;
     requestAnimationFrame(positionDiagram);
 
     setFeedback('', '');
     blurb.textContent = '';
     next.disabled = true;
-    next.textContent = run.index === run.deck.length - 1 ? 'See Results ↵' : 'Next Question ↵';
+    next.textContent = run.index === run.deck.length - 1 ? 'See results ↵' : 'Next question ↵';
     form.classList.toggle('hidden', multipleChoice);
     choiceList.classList.toggle('hidden', !multipleChoice);
     choiceList.replaceChildren(...run.choices.map((choice, i) => {
@@ -206,27 +222,30 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     feedback.className = `feedback ${kind}`.trim();
   }
 
-  function answer(provided) {
+  function answer(provided, skipped = false) {
     if (run.answered) return;
-    if (!provided.trim()) {
+    if (!skipped && !provided.trim()) {
       setFeedback('Type an answer before submitting.', 'neutral');
       input.focus({ preventScroll: true });
       return;
     }
     const question = currentQuestion();
-    const correct = run.mode === 'mc' ? provided === question.answer : acceptsAnswer(question, provided);
-    const record = { provided: provided.slice(0, 160), correct };
+    const record = gradeAnswer(question, run.mode, provided, skipped);
+    const { correct } = record;
     run.answers.push(record);
     run.answered = true;
     save({ outcome: { id: question.id, label: question.label ?? question.answer, correct } });
     presentAnswer(record);
   }
 
-  function presentAnswer({ provided, correct }) {
+  function presentAnswer({ provided, correct, skipped }) {
+    get('skipButton').disabled = true;
+    get('progressFill').style.width = `${100 * run.answers.length / run.deck.length}%`;
     const question = currentQuestion();
+    blurb.scrollTop = 0;
     if (question.blurb) blurb.textContent = `${question.answer}: ${question.blurb}`;
-    setFeedback(correct ? `Correct — ${question.answer}. Press Enter to continue.`
-      : `Incorrect. The correct answer is ${question.answer}. Press Enter to continue.`, correct ? 'correct' : 'wrong');
+    setFeedback(skipped ? `Answer: ${question.answer}` : correct ? `Correct — ${question.answer}.`
+      : `Incorrect. The correct answer is ${question.answer}.`, correct ? 'correct' : 'wrong');
     for (const button of choiceList.children) {
       const selected = button.dataset.choice === provided;
       button.disabled = true;
@@ -238,9 +257,10 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     if (run.mode === 'free') input.value = provided;
     input.disabled = true;
     submit.disabled = true;
-    scoreChip.textContent = `${score()}/${run.answers.length}`;
+    scoreChip.textContent = `${score()}/${run.answers.length} correct`;
     next.disabled = false;
     next.focus({ preventScroll: true });
+    if (innerWidth <= 900) next.scrollIntoView({ block: 'nearest' });
   }
 
   function showResults() {
@@ -252,7 +272,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     get('percentScore').style.setProperty('--score', pct);
     get('rawScore').textContent = `${correct} of ${run.deck.length} correct`;
     const missed = missedQuestions();
-    get('practiceMissedButton').disabled = !missed.length;
+    get('practiceMissedButton').hidden = !missed.length;
     get('resultMessage').textContent = pct >= 90
       ? (resultMessages.excellent ?? 'Excellent recall.')
       : pct >= 70 ? 'Strong run. Review the structures you missed and try another shuffle.'
@@ -262,13 +282,14 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   }
 
   document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat ||
+    if (dialog.open || event.ctrlKey || event.metaKey || event.altKey || event.repeat ||
         event.target.closest('.settings-trigger, .settings-dialog')) return;
     if (!quizScreen.classList.contains('hidden') && run.mode === 'mc' && !run.answered && /^[1-4]$/.test(event.key)) {
       event.preventDefault();
       choiceList.children[Number(event.key) - 1]?.click();
     }
   });
+  get('skipButton').onclick = () => answer('', true);
   form.addEventListener('submit', event => { event.preventDefault(); answer(input.value); });
   get('mcModeButton').addEventListener('click', () => begin('mc'));
   get('freeModeButton').addEventListener('click', () => begin('free'));

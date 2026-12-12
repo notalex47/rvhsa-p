@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173b67">
+  <meta name="theme-color" content="#13294b">
   <title>Heart Anatomy Quiz</title>
-  <script src="../../assets/study/theme.js?v=2.1.0-settings"></script>
-  <link rel="stylesheet" href="../../assets/diagram-quiz/style.css?v=2.1.0">
-  <link rel="stylesheet" href="../../assets/styles/site.css?v=1.0.1">
-  <link rel="stylesheet" href="../../assets/styles/quiz-interactions.css">
-  <link rel="stylesheet" href="../../assets/study/style.css?v=2.1.0-settings">
-  <link rel="stylesheet" href="../../assets/styles/theme.css?v=2.1.0-settings">
-  <script type="module" src="../../assets/study/settings.mjs?v=2.1.0-recent"></script>
+  <script src="../../assets/study/theme.js?v=3.0.0"></script>
+  <link rel="stylesheet" href="../../assets/diagram-quiz/style.css?v=3.0.0">
+  <link rel="stylesheet" href="../../assets/styles/site.css?v=3.0.0">
+  <link rel="stylesheet" href="../../assets/styles/quiz-interactions.css?v=3.0.0">
+  <link rel="stylesheet" href="../../assets/study/style.css?v=3.0.0">
+  <link rel="stylesheet" href="../../assets/styles/theme.css?v=3.0.0">
+  <script type="module" src="../../assets/study/settings.mjs?v=3.0.0"></script>
+  <link rel="stylesheet" href="../../assets/styles/workspace.css?v=3.0.0">
 </head>
 <body data-quiz="heart-anatomy" data-study-quiz="cardiovascular-system-quiz/heart-anatomy">
   <header class="site-header">
@@ -19,7 +20,7 @@
       <nav class="quiz-header-nav" aria-label="Quiz navigation">
         <a class="quiz-brand" href="../../">RVHS Anatomy &amp; Physiology</a>
         <span class="quiz-breadcrumb">Unit 5 · Cardiovascular system</span>
-        <a class="all-quizzes-link" href="../../#unit-5">All quizzes</a>
+        <a class="all-quizzes-link" href="../../#unit-5">← Library</a>
       </nav>
       <div class="quiz-heading-row">
         <div class="quiz-heading">
@@ -33,7 +34,7 @@
 
   <main>
     <section id="menuScreen" class="card menu-card">
-      <h2 id="menuTitle" tabindex="-1">Choose a game mode</h2>
+      <h2 id="menuTitle" tabindex="-1">Choose a quiz mode</h2>
       <p class="muted">All 13 structures are reshuffled every time.</p>
       <div class="mode-grid">
         <button id="mcModeButton" class="rounded-button mode-button mc" type="button">
@@ -54,17 +55,14 @@
       <div class="quiz-meta"><span id="questionCount">QUESTION 1 OF 13</span><span id="categoryLabel">CARDIOVASCULAR SYSTEM</span><span id="modeLabel" class="mode-label">Multiple choice</span></div>
       <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
       <div class="card quiz-card">
-        <div class="question-heading">
-          <h2 id="questionTitle">Which structure is marked?</h2>
-          <p class="muted">Identify the structure at the blue arrow tip. Use zoom for small details; scroll to explore the diagram.</p>
-        </div>
         <div class="question-layout">
           <div class="diagram-column">
             <div class="diagram-tools" role="group" aria-label="Diagram zoom">
               <button id="zoomOut" class="rounded-button" type="button" aria-label="Zoom out of diagram" disabled>−</button>
               <output id="zoomLabel" aria-live="polite" aria-label="Diagram zoom level">1×</output>
               <button id="zoomIn" class="rounded-button" type="button" aria-label="Zoom into diagram">+</button>
-              <button id="resetView" class="rounded-button" type="button">Reset view</button>
+              <button id="resetView" class="rounded-button" type="button">Reset</button>
+              <button id="expandDiagram" class="rounded-button" type="button" aria-haspopup="dialog">Expand</button>
             </div>
             <div class="diagram-panel" tabindex="0" aria-label="Anatomy diagram. The blue arrow tip marks the structure. Scroll horizontally or vertically when zoomed.">
               <div class="diagram-wrap">
@@ -79,6 +77,10 @@
           </div>
 
           <div class="answer-panel">
+            <div class="question-heading">
+              <h2 id="questionTitle">Which structure is marked?</h2>
+              <p class="muted">Identify the structure at the blue arrow tip. Use zoom for small details; scroll to explore the diagram.</p>
+            </div>
             <div id="mcAnswers" class="answers" aria-label="Answer choices"></div>
             <form id="freeForm" class="free-row hidden" autocomplete="off">
               <label class="screen-reader-only" for="freeAnswer">Your answer</label>
@@ -88,7 +90,8 @@
             <div id="feedback" class="feedback" aria-live="polite"></div>
             <div id="structureBlurb" class="structure-blurb" aria-live="polite" aria-atomic="true"></div>
             <div class="nav-row">
-              <button id="changeModeButton" class="rounded-button" type="button">Change Mode</button>
+              <button id="skipButton" type="button" class="rounded-button">I don’t know</button>
+              <button id="changeModeButton" class="rounded-button" type="button">Change mode</button>
               <button id="nextButton" class="rounded-button next-button" type="button" disabled>Next Question ↵</button>
             </div>
           </div>
@@ -104,13 +107,13 @@
       <div class="results-actions">
         <button id="practiceMissedButton" class="rounded-button practice-missed" type="button">Practice missed items</button>
         <button id="playAgainButton" class="rounded-button play-again" type="button">Shuffle &amp; Play Again ↵</button>
-        <button id="resultsModeButton" class="rounded-button" type="button">Change Mode</button>
+        <button id="resultsModeButton" class="rounded-button" type="button">Change mode</button>
         <a class="quiz-library-action" href="../cardiac-conduction/">Next diagram</a>
         <a class="quiz-library-action" href="../../#unit-5">Return to quiz library</a>
       </div>
     </section>
   </main>
 
-  <script type="module" src="../app.mjs?v=2.1.0-recent"></script>
+  <script type="module" src="../app.mjs?v=3.0.0"></script>
 </body>
 </html>

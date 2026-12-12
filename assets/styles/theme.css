@@ -6,8 +6,8 @@
   --brand-blue: #83bded;
   --brand-blue-dark: #b6d9fa;
   --brand-blue-soft: #263c54;
-  --color-bg: #0e1a28;
-  --color-surface: #172638;
+  --color-bg: #0b192e;
+  --color-surface: #162b46;
   --color-text: #e5edf7;
   --color-muted: #acbdd0;
   --color-border: #40546c;
@@ -31,7 +31,7 @@
 [data-theme="dark"] .site-header { background: linear-gradient(135deg, #111f31, #173b5b); }
 [data-theme="dark"] .study-home { --muted: var(--color-muted); }
 
-[data-theme="dark"] :is(.hero-card, .info-card, .unit-section, .unit-jump, .patch-notes, .skip-link) {
+[data-theme="dark"] :is(.patch-notes, .skip-link) {
   background: var(--surface);
 }
 
@@ -40,7 +40,7 @@
   border-color: var(--border);
 }
 
-[data-theme="dark"] :is(.mode-button, .mode-icon, .choice-number, .feature-label, .meta span, .new-badge) {
+[data-theme="dark"] :is(.mode-button, .mode-icon, .choice-number, .feature-label) {
   background: var(--blue-soft);
   border-color: var(--border);
 }
@@ -54,7 +54,7 @@
 
 [data-theme="dark"] :is(.primary-link, .quiz-link, .primary):hover { background: var(--button-primary-hover); }
 
-[data-theme="dark"] :is(.unit-jump, .mode-button, .quiz-library-action, .secondary):hover:not(:disabled) {
+[data-theme="dark"] :is(.mode-button, .quiz-library-action, .secondary):hover:not(:disabled) {
   background: var(--button-bg-hover);
   border-color: var(--button-border);
 }
@@ -88,12 +88,6 @@
     conic-gradient(var(--blue) calc(var(--score) * 1%), var(--blue-soft) 0);
 }
 
-[data-theme="dark"] .unit-theme-1 { --unit-color: #91d6c9; --unit-soft: #203f41; --unit-border: #4a7370; }
-[data-theme="dark"] .unit-theme-2 { --unit-color: #c0bbfa; --unit-soft: #333554; --unit-border: #6b699a; }
-[data-theme="dark"] .unit-theme-3 { --unit-color: #f2c984; --unit-soft: #433829; --unit-border: #82694b; }
-[data-theme="dark"] .unit-theme-4 { --unit-color: #f4acca; --unit-soft: #463046; --unit-border: #8c5e79; }
-[data-theme="dark"] .unit-theme-5 { --unit-color: #a4cbfa; --unit-soft: #263d5b; --unit-border: #547da8; }
-[data-theme="dark"] .unit-theme-6 { --unit-color: #ffc48f; --unit-soft: #47332c; --unit-border: #93664d; }
 [data-theme="dark"] .digestive-quiz #categoryLabel { color: #ffc48f; }
 
 /* Arrow strokes stay tuned for the original light diagram backgrounds. */

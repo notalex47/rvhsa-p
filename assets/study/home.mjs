@@ -1,24 +1,19 @@
-import { accuracy, reviewOrder, study } from './progress.mjs?v=2.1.0-recent';
-import { studyElement } from './ui.mjs?v=2.1.0-recent';
+import { accuracy, mastered, reviewOrder, study } from './progress.mjs?v=2.1.0-recent';
+import { studyElement as el } from './ui.mjs?v=3.0.0';
+import { matchesQuiz, normalize, launchLabel } from './library.mjs';
 
 const get = id => document.getElementById(id);
-const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
-const units = Array.from(document.querySelectorAll('.unit-section'), unit => {
-  const title = unit.querySelector('h2').textContent;
-  const cards = Array.from(unit.querySelectorAll('.quiz-card'), card => {
-    const [href] = card.querySelector('.quiz-link').getAttribute('href').split('?');
-    return {
-      card, href, id: href.replace(/\/$/, ''),
-      label: card.querySelector('.label').textContent,
-      description: card.querySelector('p').textContent.trim().replace(/\s+/g, ' '),
-      preview: card.dataset.preview,
-      title: card.querySelector('h3').textContent,
-      terms: normalize(`${title} ${card.textContent}`)
-    };
-  });
-  return { unit, cards };
+const search = get('quizSearch');
+const resume = get('continueStudy');
+const links = [...get('sidebar').querySelectorAll('nav a')];
+const quizzes = Array.from(document.querySelectorAll('.quiz-card'), card => {
+  const href = card.querySelector('.choose').getAttribute('href');
+  return {
+    card, href, id: href.slice(0,-1), unit: card.dataset.unit,
+    title: card.querySelector('h3').textContent,
+    terms: normalize(card.textContent + ' ' + card.dataset.description)
+  };
 });
-const quizzes = units.flatMap(unit => unit.cards);
 
 let searchIndex;
 async function addStructureTerms(quiz) {
@@ -32,129 +27,163 @@ async function addStructureTerms(quiz) {
   quiz.terms += ' ' + normalize(names.join(' '));
 }
 
-const search = get('quizSearch');
-const searchStatus = get('quizSearchStatus');
-const resetSearch = get('clearQuizSearch');
-function filterQuizzes() {
+function filter() {
   const query = normalize(search.value);
-  const words = query ? query.split(' ') : [];
-  document.body.classList.toggle('is-searching', words.length > 0);
-  let shown = 0;
-  for (const { unit, cards } of units) {
-    let unitMatches = 0;
-    for (const { card, terms } of cards) {
-      const matches = words.every(word => terms.includes(word));
-      card.hidden = !matches;
-      unitMatches += Number(matches);
-    }
-    unit.hidden = unitMatches === 0;
-    shown += unitMatches;
+  const hash = location.hash;
+  const selected = links.find(link => link.hash === hash) ?? links[0];
+  const notes = !query && /^#(patch-notes|version-)/.test(hash);
+  const review = !query && hash === '#review';
+  const unit = selected.hash.match(/^#unit-(\d)$/)?.[1];
+  for (const link of links) {
+    if (link === (query ? links[0] : selected) && !notes) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
   }
-  resetSearch.disabled = !search.value;
-  searchStatus.textContent = !query ? '' : shown === 0 ? 'No quizzes match. Try a quiz title, unit, or structure.'
-    : `${shown} ${shown === 1 ? 'quiz' : 'quizzes'} found.`;
+  get('catalog').hidden = notes || review;
+  get('patch-notes').hidden = !notes;
+  get('studyReview').hidden = !review;
+  resume.hidden = !!(query || unit || notes || review || !resume.children.length);
+  get('library-heading').textContent = query ? 'Search results' : unit ? selected.getAttribute('aria-label') : 'All quizzes';
+  get('clearQuizSearch').hidden = !search.value;
+  let count = 0;
+  for (const quiz of quizzes) {
+    quiz.card.hidden = query ? !matchesQuiz(quiz, query) : !!unit && unit !== quiz.unit;
+    if (!quiz.card.hidden) count++;
+  }
+  get('quizSearchStatus').textContent = count ? count + (count === 1 ? ' quiz' : ' quizzes') : 'No matches. Try another structure or unit.';
 }
-search.addEventListener('input', async () => {
+
+async function searchLibrary() {
+  filter();
   if (normalize(search.value)) {
-    searchStatus.textContent = 'Searching quizzes…';
     searchIndex ??= Promise.allSettled(quizzes.map(addStructureTerms));
     await searchIndex;
+    filter();
   }
-  filterQuizzes();
-});
-function clearSearch() {
+}
+search.oninput = searchLibrary;
+get('clearQuizSearch').onclick = () => {
   search.value = '';
-  filterQuizzes();
+  filter();
   search.focus();
+};
+
+function progress(label, value, max) {
+  const bar = el('progress');
+  bar.max = max;
+  bar.value = value;
+  bar.setAttribute('aria-label',label);
+  return bar;
 }
-resetSearch.addEventListener('click', clearSearch);
-search.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && search.value) {
-    event.preventDefault();
-    clearSearch();
+
+function refresh() {
+  const groups = get('reviewGroups');
+  groups.replaceChildren();
+  resume.replaceChildren();
+  let missed = 0;
+  let latest;
+  for (const {card,id,href,title} of quizzes) {
+    const data = study.enabled() ? study.get(id) : {stats:{}};
+    const session = data.session ?? study.getLegacySession(id);
+    const action = launchLabel(session);
+    const button = card.querySelector('.quiz-link');
+    button.querySelector('span').textContent = action;
+    button.setAttribute('aria-label', action + ' · ' + title);
+    const history = card.querySelector('.history');
+    history.replaceChildren();
+    const results = Object.values(data.stats);
+    if (action === 'Resume') {
+      const done = session.index + Number(!!session.answered);
+      const total = session.deck.length;
+      history.append(progress('Answered', done,total), done + '/' + total + ' answered');
+      if (!latest || (session.updatedAt ?? 0) > (latest.updatedAt ?? 0)) {
+        latest = session;
+        resume.href = href + '?study=resume';
+        resume.replaceChildren(el('strong','Continue studying'),el('span',title + ' · ' + done + '/' + total),
+          progress('Answered', done,total),el('b','Resume →'));
+      }
+    } else if (results.length) {
+      const masteredCount = results.filter(mastered).length;
+      history.append(progress('Mastered', masteredCount,card.dataset.count),masteredCount + '/' + card.dataset.count + ' mastered');
+    }
+    history.hidden = !history.children.length;
+    const ids = reviewOrder(data.stats);
+    if (!ids.length) continue;
+    missed += ids.length;
+    const group = el('article','','study-review-group');
+    const link = el('a','Review ' + title + ' →');
+    link.href = href + '?study=review';
+    const list = el('ul');
+    for (const key of ids) {
+      const result = data.stats[key];
+      list.append(el('li',result.label + ' · ' + accuracy(result) + '% accuracy'));
+    }
+    group.append(link,list);
+    groups.append(group);
+  }
+  get('missedCount').textContent = missed;
+  if (!missed) groups.append(el('p', study.enabled() ? 'No missed structures to review.' : 'Turn on progress saving in Settings to build your review list.'));
+  filter();
+}
+
+const sidebar = get('sidebar');
+const drawer = get('drawer');
+const mobile = matchMedia('(max-width: 900px)');
+function toggleDrawer(open) {
+  const focusInside = sidebar.contains(document.activeElement);
+  sidebar.inert = mobile.matches && !open;
+  sidebar.classList.toggle('open',open);
+  drawer.setAttribute('aria-expanded', String(open));
+  get('dismiss').hidden = !open;
+  get('quiz-library').inert = open;
+  if (open) links[0].focus();
+  else if (mobile.matches && focusInside) drawer.focus();
+}
+toggleDrawer(false);
+mobile.onchange = () => toggleDrawer(false);
+drawer.onclick = () => toggleDrawer(true);
+get('dismiss').onclick = () => { toggleDrawer(false); drawer.focus(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+    toggleDrawer(false);
+    drawer.focus();
   }
 });
-for (const link of document.querySelectorAll('a[href^="#unit-"]')) {
-  link.addEventListener('click', () => {
-    if (!search.value) return;
-    search.value = '';
-    filterQuizzes();
-  });
+function navigate() {
+  search.value = '';
+  toggleDrawer(false);
+  filter();
+  scrollTo(0,0);
+  if (location.hash.startsWith('#version-')) get(location.hash.slice(1))?.scrollIntoView();
 }
-get('quizSearchControls').hidden = false;
-filterQuizzes();
-
-const continueStudy = get('continueStudy');
-const reviewPanel = get('studyReview');
-const reviewGroups = get('reviewGroups');
-
-const practiceTitle = get('practiceTitle');
-const practiceDescription = get('practiceDescription');
-const practiceContext = get('practiceContext');
-const practiceUnit = get('practiceUnit');
-const practiceLink = get('practiceLink');
-const practicePreview = get('practicePreview');
-
-function updatePracticeCard(entries, lastId) {
-  const last = entries.find(quiz => quiz.id === lastId);
-  const selected = last ?? entries[0];
-  practiceTitle.textContent = selected.title;
-  practiceDescription.textContent = selected.description;
-  practiceUnit.textContent = selected.label;
-  practiceContext.textContent = last ? 'Last opened' : 'Start here';
-  practiceLink.href = selected.href + '?study=start';
-  const action = selected.session ? 'Resume' : 'Start';
-  practiceLink.querySelector('span').textContent = action + ' quiz';
-  practiceLink.setAttribute('aria-label', action + ' ' + selected.title);
-  practicePreview.parentElement.hidden = !selected.preview;
-  if (selected.preview && practicePreview.getAttribute('src') !== selected.preview) {
-    practicePreview.src = selected.preview;
+sidebar.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (link && link.hash === location.hash) navigate();
+});
+window.addEventListener('hashchange',navigate);
+window.addEventListener('storage',refresh);
+window.addEventListener('study-settings-change',refresh);
+window.addEventListener('pageshow',refresh);
+refresh();
+navigate();
+document.addEventListener('click', e => {
+  if (e.target.closest('main a[href]')) {
+    const state = {hash:location.hash, y:scrollY, query:search.value};
+    history.replaceState({library:state},'');
+    try {
+      sessionStorage.setItem('rvhs-return', JSON.stringify(state));
+    } catch { /* Native links still return to the quiz unit. */ }
   }
-  return selected.id;
+});
+function restoreLibrary(state) {
+  search.value = state?.query || '';
+  searchLibrary().then(() => requestAnimationFrame(() => scrollTo(0,state?.y || 0)));
 }
-
-function hasQuizSession(session) {
-  return Array.isArray(session?.deck) && Number.isInteger(session.index) &&
-    session.index >= 0 && session.index < session.deck.length && ['free', 'mc'].includes(session.mode);
+if (location.hash === '#return') {
+  try {
+    const state = JSON.parse(sessionStorage.getItem('rvhs-return'));
+    history.replaceState(null,'',location.pathname + (state?.hash || '#quiz-library'));
+    restoreLibrary(state);
+  } catch { filter(); }
+} else if (history.state?.library) {
+  restoreLibrary(history.state.library);
 }
-
-function updateStudyPanel() {
-  const enabled = study.enabled();
-  const entries = quizzes.map(quiz => {
-    const data = enabled ? study.get(quiz.id) : { session: null, stats: {} };
-    const session = data.session ?? study.getLegacySession(quiz.id);
-    return { ...quiz, ...data, session: hasQuizSession(session) ? session : null };
-  });
-  const latest = entries
-    .filter(({ session }) => session)
-    .sort((a, b) => (b.session.updatedAt ?? 0) - (a.session.updatedAt ?? 0))[0];
-  const practiceId = updatePracticeCard(entries, study.recentQuiz());
-  continueStudy.hidden = !latest || latest.id === practiceId;
-  if (latest) {
-    continueStudy.href = latest.href + '?study=resume';
-    continueStudy.textContent = 'Continue studying · ' + latest.title;
-  }
-
-  reviewGroups.replaceChildren();
-  for (const entry of entries) {
-    const ids = reviewOrder(entry.stats);
-    if (!ids.length) continue;
-    const group = studyElement('article', '', 'study-review-group');
-    const link = studyElement('a', 'Review ' + entry.title);
-    link.href = entry.href + '?study=review';
-    group.append(studyElement('h3', entry.title), link);
-    const list = studyElement('ul');
-    for (const id of ids) {
-      const result = entry.stats[id];
-      list.append(studyElement('li', `${result.label} · ${accuracy(result)}% accuracy (${result.correct}/${result.attempts} correct)`));
-    }
-    group.append(list);
-    reviewGroups.append(group);
-  }
-  reviewPanel.hidden = reviewGroups.children.length === 0;
-}
-
-window.addEventListener('pageshow', updateStudyPanel);
-window.addEventListener('storage', updateStudyPanel);
-window.addEventListener('study-settings-change', updateStudyPanel);
-updateStudyPanel();
