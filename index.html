@@ -6,29 +6,31 @@
   <meta name="theme-color" content="#13294b">
   <title>RVHS Anatomy & Physiology Study Tools</title>
 
-  <script src="assets/study/theme.js?v=3.0.0"></script>
-  <link rel="stylesheet" href="assets/styles/site.css?v=3.0.0">
-  <link rel="stylesheet" href="assets/styles/homepage.css?v=3.0.0">
-  <link rel="stylesheet" href="assets/study/style.css?v=3.0.0">
-  <script type="module" src="assets/study/home.mjs?v=3.0.0"></script>
-  <link rel="stylesheet" href="assets/styles/theme.css?v=3.0.0">
-  <script type="module" src="assets/study/settings.mjs?v=3.0.0"></script>
+  <script src="assets/study/theme.js?v=3.1.0"></script>
+  <link rel="stylesheet" href="assets/styles/site.css?v=3.1.0">
+  <link rel="stylesheet" href="assets/styles/homepage.css?v=3.1.0">
+  <link rel="stylesheet" href="assets/study/style.css?v=3.1.0">
+  <script type="module" src="assets/study/home.mjs?v=3.1.0"></script>
+  <link rel="stylesheet" href="assets/styles/theme.css?v=3.1.0">
+  <script type="module" src="assets/study/settings.mjs?v=3.1.0"></script>
 </head>
 
 <body class="study-home">
-  <a class="skip-link" href="#quiz-library">Skip to quiz library</a>
+  <a class="skip-link" href="#main">Skip to content</a>
   <aside id="sidebar" aria-label="Study navigation">
-    <a href="#quiz-library" class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M2 29 16 7l7 11 7-15 16 26M1 23h14l4-5 5 18 5-13h18"/></svg><span>RVHS<small>Anatomy &amp; Physiology</small></span></a>
+    <a href="#home" class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M2 29 16 7l7 11 7-15 16 26M1 23h14l4-5 5 18 5-13h18"/></svg><span>RVHS<small>Anatomy &amp; Physiology</small></span></a>
     <nav aria-label="Library">
-      <a href="#quiz-library"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All quizzes</a>
+      <a href="#home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>Home</a>
       <a href="#review"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l4 2"/></svg>Review missed <b id="missedCount">0</b></a>
-      <h2>Units</h2>
+      <a href="#progress"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V12M11 20V4M18 20V8"/></svg>My progress</a>
+      <h2>Course units</h2>
       <a href="#unit-1" aria-label="Unit 1 · Foundations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 9l10 2 10-2M12 11v4m-5 7 5-7 5 7"/></svg>Foundations<small>01</small></a>
       <a href="#unit-2" aria-label="Unit 2 · Nervous System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5c-1-5-8-3-7 2-4 1-4 7-1 8-2 6 6 9 8 4 2 5 10 2 8-4 3-1 3-7-1-8 1-5-6-7-7-2v14M5 7l2 2m12-2-2 2M4 15l3-1m13 1-3-1"/></svg>Nervous System<small>02</small></a>
       <a href="#unit-3" aria-label="Unit 3 · Skeletal System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 13l7-7c-2-4 5-6 6-1 5 1 3 8-1 6l-7 7c2 4-5 6-6 1-5-1-3-8 1-6Z"/></svg>Skeletal System<small>03</small></a>
       <a href="#unit-4" aria-label="Unit 4 · Muscular System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18c0-4 3-14 5-15h4l1 4-5 1 1 6c5-6 13-4 12 3-2 5-14 6-18 1ZM9 14l-1 2"/></svg>Muscular System<small>04</small></a>
       <a href="#unit-5" aria-label="Unit 5 · Cardiovascular"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 4 13C-2 6 7 0 12 6c5-6 14 0 8 7ZM2 12h6l2-3 3 6 2-3h7"/></svg>Cardiovascular<small>05</small></a>
       <a href="#unit-6" aria-label="Unit 6 · Digestive System"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2v5c0 4 4 5 5 2 2-6 10-4 9 4-1 7-7 9-12 6-3-2-5 0-5 3H2c0-6 4-8 7-7M12 2v4l1 3"/></svg>Digestive System<small>06</small></a>
+      <a href="#quiz-library"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All quizzes</a>
     </nav>
     <div class="support">
       <a href="#patch-notes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 8h10M7 12h10M7 16h5"/></svg>What’s new</a>
@@ -36,22 +38,17 @@
     </div>
   </aside>
   <button id="dismiss" aria-label="Close navigation" hidden></button>
-  <main id="quiz-library" tabindex="-1">
+  <main id="main" tabindex="-1">
     <header class="header-inner">
       <button id="drawer" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <h1>Quiz library</h1>
+      <h1>Anatomy &amp; Physiology<small>Ralston Valley High School</small></h1>
       <div class="search" role="search">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg>
         <input id="quizSearch" type="search" placeholder="Search quizzes, units, or structures…" aria-label="Search quizzes, units, or structures">
         <button id="clearQuizSearch" aria-label="Clear search" hidden>×</button>
       </div>
     </header>
-    <a id="continueStudy" hidden></a>
-    <section id="studyReview" hidden>
-      <h2>Review missed structures</h2>
-      <p>Master each structure with at least two correct answers and 75% accuracy.</p>
-      <div id="reviewGroups"></div>
-    </section>
+    <div id="dashboard"></div>
     <section id="catalog">
       <div class="catalog-heading"><h2 id="library-heading">All quizzes</h2><span role="status" id="quizSearchStatus"></span></div>
       <div class="quiz-grid">
@@ -228,6 +225,8 @@
       <p class="patch-intro">The latest improvements to your study tools. Older releases are tucked below.</p>
 
       <div class="patch-list">
+        <article class="patch" id="version-3-1-0"><h3>3.1.0 · Your course dashboard</h3>
+          <p>Pick up recent practice on this device, browse six illustrated units and track mastery in My progress.</p></article>
         <article class="patch" id="version-3-0-0">
           <div class="patch-top"><div class="patch-title">A new RVHS study library</div><div class="patch-version">Version 3.0.0</div></div>
           <ul><li>Browse illustrated quizzes by unit, resume your latest round or choose an answer mode.</li>

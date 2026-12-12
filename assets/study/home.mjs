@@ -1,15 +1,15 @@
-import { accuracy, mastered, reviewOrder, study } from './progress.mjs?v=2.1.0-recent';
+import { accuracy, study } from './progress.mjs?v=2.1.0-recent';
 import { studyElement as el } from './ui.mjs?v=3.0.0';
 import { matchesQuiz, normalize, launchLabel } from './library.mjs';
+import { syllabus, activity, summarize, recommend } from "./course.mjs";
 
 const get = id => document.getElementById(id);
 const search = get('quizSearch');
-const resume = get('continueStudy');
 const links = [...get('sidebar').querySelectorAll('nav a')];
 const quizzes = Array.from(document.querySelectorAll('.quiz-card'), card => {
   const href = card.querySelector('.choose').getAttribute('href');
   return {
-    card, href, id: href.slice(0,-1), unit: card.dataset.unit,
+    card, href, total:Number(card.dataset.count), id: href.slice(0,-1), unit: card.dataset.unit,
     title: card.querySelector('h3').textContent,
     terms: normalize(card.textContent + ' ' + card.dataset.description)
   };
@@ -27,26 +27,26 @@ async function addStructureTerms(quiz) {
   quiz.terms += ' ' + normalize(names.join(' '));
 }
 
+let units;
 function filter() {
   const query = normalize(search.value);
-  const hash = location.hash;
-  const selected = links.find(link => link.hash === hash) ?? links[0];
-  const notes = !query && /^#(patch-notes|version-)/.test(hash);
-  const review = !query && hash === '#review';
-  const unit = selected.hash.match(/^#unit-(\d)$/)?.[1];
+  const hash = query ? '#quiz-library' : location.hash || '#home';
+  const notes = /^#(patch-notes|version-)/.test(hash);
+  const catalog = hash === '#quiz-library';
   for (const link of links) {
-    if (link === (query ? links[0] : selected) && !notes) link.setAttribute('aria-current','page');
+    if (link.hash === hash) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  get('catalog').hidden = notes || review;
+  get('catalog').hidden = !catalog;
   get('patch-notes').hidden = !notes;
-  get('studyReview').hidden = !review;
-  resume.hidden = !!(query || unit || notes || review || !resume.children.length);
-  get('library-heading').textContent = query ? 'Search results' : unit ? selected.getAttribute('aria-label') : 'All quizzes';
+  const dash = get('dashboard');
+  dash.hidden = notes || catalog;
+  if (!dash.hidden) renderCourse(dash,hash);
+  get('library-heading').textContent = query ? 'Search results' : 'All quizzes';
   get('clearQuizSearch').hidden = !search.value;
   let count = 0;
   for (const quiz of quizzes) {
-    quiz.card.hidden = query ? !matchesQuiz(quiz, query) : !!unit && unit !== quiz.unit;
+    quiz.card.hidden = !!query && !matchesQuiz(quiz, query);
     if (!quiz.card.hidden) count++;
   }
   get('quizSearchStatus').textContent = count ? count + (count === 1 ? ' quiz' : ' quizzes') : 'No matches. Try another structure or unit.';
@@ -75,53 +75,100 @@ function progress(label, value, max) {
   return bar;
 }
 
-function refresh() {
-  const groups = get('reviewGroups');
-  groups.replaceChildren();
-  resume.replaceChildren();
-  let missed = 0;
-  let latest;
-  for (const {card,id,href,title} of quizzes) {
-    const data = study.enabled() ? study.get(id) : {stats:{}};
-    const session = data.session ?? study.getLegacySession(id);
-    const action = launchLabel(session);
-    const button = card.querySelector('.quiz-link');
-    button.querySelector('span').textContent = action;
-    button.setAttribute('aria-label', action + ' · ' + title);
-    const history = card.querySelector('.history');
-    history.replaceChildren();
-    const results = Object.values(data.stats);
-    if (action === 'Resume') {
-      const done = session.index + Number(!!session.answered);
-      const total = session.deck.length;
-      history.append(progress('Answered', done,total), done + '/' + total + ' answered');
-      if (!latest || (session.updatedAt ?? 0) > (latest.updatedAt ?? 0)) {
-        latest = session;
-        resume.href = href + '?study=resume';
-        resume.replaceChildren(el('strong','Continue studying'),el('span',title + ' · ' + done + '/' + total),
-          progress('Answered', done,total),el('b','Resume →'));
-      }
-    } else if (results.length) {
-      const masteredCount = results.filter(mastered).length;
-      history.append(progress('Mastered', masteredCount,card.dataset.count),masteredCount + '/' + card.dataset.count + ' mastered');
-    }
-    history.hidden = !history.children.length;
-    const ids = reviewOrder(data.stats);
-    if (!ids.length) continue;
-    missed += ids.length;
-    const group = el('article','','study-review-group');
-    const link = el('a','Review ' + title + ' →');
-    link.href = href + '?study=review';
-    const list = el('ul');
-    for (const key of ids) {
-      const result = data.stats[key];
-      list.append(el('li',result.label + ' · ' + accuracy(result) + '% accuracy'));
-    }
-    group.append(link,list);
-    groups.append(group);
+// Only fixed course metadata and numeric summaries enter these templates.
+function meter(item) {
+  return `<div class="meter"><progress max="${item.total}" value="${item.learned}" aria-label="Mastery"></progress>${item.percent}% mastery</div>`;
+}
+function art(u) {
+  return `<div class="plate" style="--accent:${u.color}"><img src="assets/units/${u.id}.svg" alt=""></div>`;
+}
+function row(q) {
+  const label = q.session ? 'Resume' : q.time ? 'Practice again' : 'Start';
+  return `<article class="lesson">
+    <img src="${q.card.querySelector('img').getAttribute('src')}" alt="">
+    <div><h3>${q.title}</h3><small>${q.total} questions · ${q.title.includes('3D')?'3D model':'Diagram'} · ${q.status}</small></div>
+    <a href="${q.href}?study=start" class="go">${label} →</a>
+    <a href="${q.href}">Choose mode</a></article>`;
+}
+const reviewLink = u => `<a class="review-link" href="#review-${u.id}">Review missed structures (${u.missed}) →</a>`;
+
+function renderCourse(dash,hash) {
+  const unit = units.find(u=>hash==='#unit-'+u.id);
+  const all = summarize(units);
+  const back = '<a href="#home">← Course overview</a>';
+  const cards = units.map(u=>`<a class="chapter" href="#unit-${u.id}">${art(u)}
+    <div class="content"><span class="label">Unit 0${u.id} · ${u.items.length} ${u.items.length===1?'quiz':'quizzes'}</span>
+    <h3>${u.name} <span>→</span></h3><small>${u.total} structures</small>${meter(u)}</div></a>`).join('');
+  if (unit) {
+    const headings = {0:'Muscle organization',3:'Microscopic anatomy',5:'Applied anatomy'};
+    dash.innerHTML = `${back}<section class="feature"><div><span class="label">Unit 0${unit.id}</span>
+      <h2>${unit.name}</h2><p>${unit.description}</p>
+      <small>${unit.items.length} ${unit.items.length===1?'quiz':'quizzes'} · ${unit.total} structures</small>${meter(unit)}</div>${art(unit)}</section>
+      ${unit.items.map((q,i)=>(unit.id===4 && headings[i] ? '<h2>'+headings[i]+'</h2>' : '')+row(q)).join('')}
+      ${unit.missed ? reviewLink(unit):''}
+      ${units[unit.id] ? `<a class="next-unit" href="#unit-${unit.id+1}">Next unit · ${units[unit.id].name} →</a>`:''}`;
+    return;
   }
-  get('missedCount').textContent = missed;
-  if (!missed) groups.append(el('p', study.enabled() ? 'No missed structures to review.' : 'Turn on progress saving in Settings to build your review list.'));
+  if (hash.startsWith('#review')) {
+    const groups = units.filter(u=>u.missed && (hash==='#review'||hash==='#review-'+u.id));
+    dash.innerHTML = `${back}<h2>Review missed structures</h2><p>Master each structure with at least two correct answers and 75% accuracy.</p>`;
+    if (!groups.length) dash.append(el('p',study.enabled()?'No structures need review here.':'Enable progress saving in Settings to build a review list.'));
+    for (const u of groups) {
+      dash.append(el('h3',u.name));
+      for (const q of u.items.filter(q=>q.missed)) {
+        const group = el('details','','study-review-group');
+        const link = el('a','Review '+q.title+' →');
+        link.href=q.href+'?study=review';
+        group.append(el('summary',q.title+' · '+q.missed),link);
+        for (const result of q.misses) group.append(el('p',result.label+' · '+accuracy(result)+'% accuracy'));
+        dash.append(group);
+      }
+    }
+    return;
+  }
+  if (hash==='#progress') {
+    const recent = units.flatMap(u=>u.items).filter(q=>q.time).sort((a,b)=>b.time-a.time);
+    dash.innerHTML = `${back}<h2>My progress</h2>
+      <p>${all.learned} of ${all.total} structures mastered · <a href="#review">${all.missed} to review</a></p>${meter(all)}
+      ${recent.length?'':study.enabled()?'<p>Start a quiz to see your progress here.</p>':'<p>Enable progress saving in Settings to track your practice.</p>'}
+      ${units.map(u=>`<a class="lesson" href="#unit-${u.id}">${u.name}${meter(u)}</a>`).join('')}
+      ${recent.length?'<h2>Recently practiced</h2>'+recent.slice(0,3).map(row).join(''):''}`;
+    return;
+  }
+  const {unit:u,quiz,action} = recommend(units);
+  const first = action==='Start learning';
+  const target = quiz ? quiz.href+'?study=start' : u.missed && action==='Review missed' ? '#review-'+u.id : '#unit-'+u.id;
+  const caption = first ? 'Start your anatomy journey' : quiz?.session ? 'Pick up where you left off' : 'Keep the momentum going';
+  const detail = quiz && !first ? quiz.title + (quiz.session ? ' · Question '+(quiz.session.index+1)+' of '+quiz.session.deck.length : '') : u.description;
+  dash.innerHTML = `<section class="feature"><div><span class="label">${caption}</span>
+    <h2>Unit ${u.id} · ${u.name}</h2><p>${detail}</p>${first?'':meter(u)}
+    <a class="go" href="${target}">${action} →</a>
+    ${target.startsWith('#unit')?'':`<a href="#unit-${u.id}">View unit</a>`}</div>${art(u)}</section>
+    <h2>Course units</h2><div class="chapters">${cards}</div>`;
+}
+
+function refresh() {
+  units = syllabus.map(([name,description,color],index)=>{
+    const id=index+1;
+    const items=quizzes.filter(q=>Number(q.unit)===id).map(q=>activity(q,study));
+    const totals=summarize(items);
+    const link=links.find(a=>a.hash==='#unit-'+id);
+    link.querySelector('small').textContent=totals.percent===100?'✓':items.some(q=>q.time)?totals.percent+'%':'0'+id;
+    link.setAttribute('aria-label',name+' · '+totals.percent+'% mastery');
+    return {id,name,description,color,items,...totals};
+  });
+  get('missedCount').textContent=summarize(units).missed;
+  for (const {card,session,title,learned,total,time} of units.flatMap(u=>u.items)) {
+    const button=card.querySelector('.quiz-link');
+    button.querySelector('span').textContent=launchLabel(session);
+    button.setAttribute('aria-label',launchLabel(session)+' · '+title);
+    const history=card.querySelector('.history');
+    history.hidden=!time;
+    const value=session ? session.index+Number(!!session.answered) : learned;
+    const max=session?.deck.length ?? total;
+    const label=session?'answered':'mastered';
+    history.replaceChildren(progress(label,value,max),value+'/'+max+' '+label);
+  }
   filter();
 }
 
@@ -134,7 +181,7 @@ function toggleDrawer(open) {
   sidebar.classList.toggle('open',open);
   drawer.setAttribute('aria-expanded', String(open));
   get('dismiss').hidden = !open;
-  get('quiz-library').inert = open;
+  get('main').inert = open;
   if (open) links[0].focus();
   else if (mobile.matches && focusInside) drawer.focus();
 }
@@ -166,8 +213,8 @@ window.addEventListener('pageshow',refresh);
 refresh();
 navigate();
 document.addEventListener('click', e => {
-  if (e.target.closest('main a[href]')) {
-    const state = {hash:location.hash, y:scrollY, query:search.value};
+  if (e.target.closest('main a[href]:not([href^="#"])')) {
+    const state = {hash:location.hash || '#home', y:scrollY, query:search.value};
     history.replaceState({library:state},'');
     try {
       sessionStorage.setItem('rvhs-return', JSON.stringify(state));
@@ -181,7 +228,7 @@ function restoreLibrary(state) {
 if (location.hash === '#return') {
   try {
     const state = JSON.parse(sessionStorage.getItem('rvhs-return'));
-    history.replaceState(null,'',location.pathname + (state?.hash || '#quiz-library'));
+    history.replaceState(null,'',location.pathname + (state?.hash || '#home'));
     restoreLibrary(state);
   } catch { filter(); }
 } else if (history.state?.library) {
