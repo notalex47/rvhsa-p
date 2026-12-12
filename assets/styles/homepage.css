@@ -117,3 +117,65 @@ progress::-moz-progress-bar { background:var(--carolina) }
   #continueStudy progress { display:none }
   .art { height:170px }
 }
+
+/* Course overview and unit syllabus */
+h1 small { display:block; font-size:.78rem; letter-spacing:.02em; color:var(--muted); font-weight:550; margin-top:5px }
+.header-inner { padding-block:18px }
+#sidebar .brand { margin-bottom:18px }
+#sidebar nav a { min-height:41px; font-size:.83rem }
+#sidebar h2 { margin-top:16px }
+#dashboard { margin-top:20px }
+#dashboard a { font-size:.88rem; font-weight:650; text-underline-offset:4px }
+#dashboard h2 { margin:24px 0 16px }
+#dashboard small { color:var(--muted) }
+.chapters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.chapter,.feature,.lesson { border-radius:16px; border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow); text-decoration:none; overflow:hidden }
+.chapter h3 { display:flex; justify-content:space-between; gap:5px; margin-bottom:3px }
+.chapter h3 span { color:var(--blue) }
+.plate { display:grid; place-items:center; height:138px; position:relative; overflow:hidden; background:radial-gradient(circle at center,#ffffffad,transparent 65%),color-mix(in srgb,var(--accent) 30%,#f6faff) }
+.plate::before,.plate::after { content:""; position:absolute; width:165px; aspect-ratio:1; border:1px solid color-mix(in srgb,var(--accent) 70%,transparent); border-radius:50% }
+.plate::after { width:219px; border-style:dashed; opacity:.75 }
+.plate img { height:132px; position:relative; z-index:1; filter:drop-shadow(0 6px 6px #13294b22); transition:transform .2s }
+.chapter:hover { border-color:var(--carolina) }
+.chapter:hover img { transform:scale(1.06) }
+.feature { display:grid; grid-template-columns:1.6fr 1fr; align-items:center; background:linear-gradient(105deg,var(--surface),var(--blue-soft)); margin:14px 0 22px }
+.feature>div:first-child { padding:24px clamp(18px,3vw,48px) }
+#dashboard .feature h2 { margin:8px 0; font-size:clamp(1.6rem,2.45vw,2.5rem) }
+.feature p { margin:6px 0 16px; max-width:52ch; color:var(--muted); font-size:.94rem }
+.feature .plate { height:100%; background:radial-gradient(circle,color-mix(in srgb,var(--accent) 42%,transparent),transparent 70%),linear-gradient(#7bafd420 1px,transparent 1px),linear-gradient(90deg,#7bafd420 1px,transparent 1px); background-size:auto,24px 24px,24px 24px; mask-image:linear-gradient(90deg,transparent,#000 20%) }
+.feature .plate img { height:205px; max-width:100% }
+.feature .plate::before { width:220px }
+.feature .plate::after { width:280px }
+.go { display:inline-flex; align-items:center; justify-content:center; background:var(--button-primary-bg); color:white; padding:0 17px; min-height:44px; border-radius:10px; text-decoration:none; margin-right:16px }
+.go:hover { background:var(--button-primary-hover) }
+.meter { display:flex; align-items:center; gap:10px; font-size:.78rem; color:var(--muted); margin-top:12px; font-weight:600 }
+.meter progress { max-width:none; animation:fill .35s ease-out; transform-origin:left }
+@keyframes fill { from {transform:scaleX(.2)} }
+.feature .meter { max-width:360px; margin-bottom:14px }
+.lesson { display:flex; align-items:center; gap:16px; padding:14px 18px; margin:10px 0 }
+.lesson img { width:66px; height:56px; object-fit:contain; background:white; border-radius:8px }
+.lesson h3 { font-size:1rem; margin:0 0 4px }
+.lesson .go,.lesson .meter { margin:0 0 0 auto }
+.lesson .meter { width:50% }
+.next-unit,.review-link { display:block; padding:14px 0 }
+.next-unit { text-align:right }
+#dashboard summary { padding:6px 0 }
+#dashboard>h3 { margin-top:24px }
+[data-theme=dark] .chapter .plate { background:radial-gradient(circle,var(--accent),#243b55 76%) }
+@media(max-width:1100px) { .chapters { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:700px) {
+  .lesson { flex-wrap:wrap; gap:10px }
+  .lesson>div:not(.meter) { width:calc(100% - 80px) }
+  .lesson .go { margin:0 }
+  .lesson .meter { width:100% }
+  .feature { display:block; position:relative }
+  .feature .plate { position:absolute; right:0; top:0; height:84px; width:75px }
+  .feature .plate img { height:72px }
+  .feature .label,#dashboard .feature h2 { display:block; margin-right:54px }
+  .feature .plate::before,.feature .plate::after { display:none }
+  h1 small { font-size:.66rem }
+  .header-inner h1 { font-size:1.08rem }
+  .header-inner .settings-trigger { padding:0 8px; font-size:.78rem }
+  #drawer { width:30px }
+}
+@media(max-width:590px) { .chapters { grid-template-columns:1fr } }
