@@ -1,7 +1,7 @@
-import { shuffle, choicesFor, gradeAnswer, pointerPaths } from './core.mjs?v=3.0.0';
-import { restoreDiagramSession } from './session.mjs';
-import { exitStudyAction, launchFromLibrary, newRunId, study, studyAction, studyReviewPool, trackQuizOpen } from '../study/progress.mjs?v=2.1.0-recent';
-import { mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs?v=3.0.0';
+import { shuffle, choicesFor, gradeAnswer, pointerPaths } from './core.mjs?v=3.2.0';
+import { restoreDiagramSession } from './session.mjs?v=3.2.0';
+import { exitStudyAction, launchFromLibrary, newRunId, study, studyAction, studyReviewPool, trackQuizOpen } from '../study/progress.mjs?v=3.2.0';
+import { fitAnswers, assetStatus, finishStudy, saveWarning, mountReviewPrompt, showMissedStructures, studyButton, studyElement } from '../study/ui.mjs?v=3.2.0';
 
 export function initDiagramQuiz(quiz, resultMessages = {}) {
   const { width, height, questions } = quiz;
@@ -33,9 +33,9 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   results.querySelector('.results-actions').after(missedList);
   const savedPanel = studyElement('div', '', 'study-saved');
   const savedSummary = studyElement('p');
-  const notice = studyElement('p');
-  notice.setAttribute('role', 'status');
-  savedPanel.append(savedSummary, studyButton('Resume quiz', resume), notice);
+  const resumeReview = studyButton('Resume review', () => resume(true));
+  savedPanel.append(savedSummary, studyButton('Resume full quiz', () => resume()));
+  menu.querySelector('.mode-grid').before(resumeReview);
   menu.querySelector('.mode-grid').before(savedPanel);
   const updateReviewPrompt = mountReviewPrompt(menu, () => {
     review = false;
@@ -48,9 +48,9 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
       choices.every(choice => questions.some(item => item.answer === choice));
   }
 
-  function savedRun() {
+  function savedRun(isReview = false) {
     if (!study.enabled()) return null;
-    return restoreDiagramSession(study.get(quizId).session, byId, validChoices);
+    return restoreDiagramSession(study.get(quizId)[isReview ? 'reviewSession' : 'session'], byId, validChoices);
   }
 
   function currentQuestion() {
@@ -75,8 +75,9 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     reviewPool = review ? studyReviewPool(quizId, questions) : [];
     updateReviewPrompt(review ? reviewPool.length : null);
     const saved = savedRun();
+    resumeReview.hidden = !savedRun(true);
     savedPanel.hidden = !saved;
-    savedSummary.textContent = saved ? `Saved quiz · Question ${saved.index + 1} of ${saved.deck.length}` : '';
+    savedSummary.textContent = saved ? `Saved full quiz · Question ${saved.index + 1} of ${saved.deck.length}` : '';
     const disable = review && !reviewPool.length;
     get('mcModeButton').disabled = disable;
     get('freeModeButton').disabled = disable;
@@ -88,25 +89,25 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     get('menuTitle').focus({ preventScroll: true });
   }
 
-  function begin(mode, pool = review ? reviewPool : questions, ordered = review) {
+  function begin(mode, pool = review ? reviewPool : questions, ordered = review, isReview = review) {
     if (!pool.length) return;
-    if (savedRun()?.answers.length && !window.confirm('Replace the unfinished quiz saved on this device?')) return;
+    if (savedRun(isReview)?.answers.length && !window.confirm(isReview ? 'Replace your unfinished review?' : 'Replace your unfinished full quiz?')) return;
     run = {
-      runId: newRunId(), mode, deck: (ordered ? pool : shuffle(pool)).map(question => question.id),
+      runId: newRunId(), review: isReview, mode, deck: (ordered ? pool : shuffle(pool)).map(question => question.id),
       index: 0, answers: [], answered: false, choices: []
     };
-    review = false;
+    review = !!run.review;
     exitStudyAction();
     zoomIndex = 0;
     show(quizScreen);
     renderQuestion({ start: true });
   }
 
-  function resume() {
-    const saved = savedRun();
+  function resume(isReview = false) {
+    const saved = savedRun(isReview);
     if (!saved) { showMenu(); return; }
     run = saved;
-    review = false;
+    review = !!run.review;
     exitStudyAction();
     zoomIndex = 0;
     show(quizScreen);
@@ -148,7 +149,22 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     expand.textContent = 'Expand';
     expand.focus();
   };
-  image.addEventListener('load', positionDiagram);
+  const panel = quizScreen.querySelector('.answer-panel');
+  let errorBox;
+  function checkImage() {
+    panel.inert = !image.complete || !image.naturalWidth;
+    if (image.complete && !image.naturalWidth && !errorBox) {
+      errorBox = assetStatus(layout, 'Diagram unavailable. Answers are paused.');
+    }
+    if (!panel.inert) {
+      errorBox?.remove();
+      errorBox = null;
+      positionDiagram();
+    }
+  }
+  image.addEventListener('load', checkImage);
+  image.addEventListener('error', checkImage);
+  checkImage();
 
   function mark(question) {
     get('targetPointer').classList.toggle('hidden', !!question.marker);
@@ -167,9 +183,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
 
   function save(options) {
     if (study.enabled() && !study.save(quizId, run, options)) {
-      notice.textContent = 'Progress could not be saved on this device.';
-      const status = get('studyStatus');
-      if (status) status.textContent = notice.textContent;
+      saveWarning();
     }
   }
 
@@ -206,6 +220,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
       button.append(badge, studyElement('span', choice));
       return button;
     }));
+    if (multipleChoice) fitAnswers(choiceList);
     input.disabled = false;
     submit.disabled = false;
     input.value = '';
@@ -223,7 +238,7 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   }
 
   function answer(provided, skipped = false) {
-    if (run.answered) return;
+    if (!image.naturalWidth || !image.complete || run.answered) return;
     if (!skipped && !provided.trim()) {
       setFeedback('Type an answer before submitting.', 'neutral');
       input.focus({ preventScroll: true });
@@ -260,11 +275,12 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
     scoreChip.textContent = `${score()}/${run.answers.length} correct`;
     next.disabled = false;
     next.focus({ preventScroll: true });
-    if (innerWidth <= 900) next.scrollIntoView({ block: 'nearest' });
+    next.scrollIntoView({ block: 'nearest' });
   }
 
   function showResults() {
-    if (study.enabled()) study.clearSession(quizId, run.runId);
+    finishStudy(quizId, run.runId, run.review, run.answers);
+    get('playAgainButton').textContent = run.review ? 'Repeat review' : 'Shuffle & Play Again';
     show(results);
     const correct = score();
     const pct = Math.round(correct / run.deck.length * 100);
@@ -295,8 +311,8 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   get('freeModeButton').addEventListener('click', () => begin('free'));
   get('changeModeButton').addEventListener('click', showMenu);
   get('resultsModeButton').addEventListener('click', showMenu);
-  get('practiceMissedButton').addEventListener('click', () => begin(run.mode, missedQuestions(), false));
-  get('playAgainButton').addEventListener('click', () => begin(run.mode, questions, false));
+  get('practiceMissedButton').addEventListener('click', () => begin(run.mode, missedQuestions(), false, true));
+  get('playAgainButton').addEventListener('click', () => begin(run.mode, run.review ? run.deck.map(id => byId.get(id)) : questions, false, !!run.review));
   next.addEventListener('click', () => {
     if (!run.answered) return;
     if (run.index + 1 === run.deck.length) { showResults(); return; }
@@ -307,9 +323,10 @@ export function initDiagramQuiz(quiz, resultMessages = {}) {
   window.addEventListener('study-settings-change', event => {
     if (!menu.classList.contains('hidden')) refreshMenu();
     if (event.detail?.enabledChanged && !quizScreen.classList.contains('hidden') && study.enabled()) {
-      const existing = study.get(quizId).session;
+      const existing = study.get(quizId)[run.review ? 'reviewSession' : 'session'];
       if (!existing || existing.runId === run.runId) save({ start: !existing });
     }
   });
-  if (!launchFromLibrary(studyAction(), { hasSavedRun: savedRun, resume, start: begin })) showMenu();
+  if (studyAction() === "resume-review" && savedRun(true)) resume(true);
+  else if (!launchFromLibrary(studyAction(), { hasSavedRun: savedRun, resume, start: begin })) showMenu();
 }

@@ -1,7 +1,8 @@
-import { connectModelStudy } from '../assets/study/model.mjs?v=2.1.0-recent';
-import { accuracy, launchFromLibrary, mastered, study, studyAction } from '../assets/study/progress.mjs?v=2.1.0-recent';
-import {QUESTIONS,REGIONS,makeChoices,Quiz,serializeSession,restoreSession} from './core.mjs?v=1.3.5';
-import {decodeModel,buildAnatomy,Viewer} from './model.mjs?v=1.3.5';
+import { fitAnswers, assetStatus, finishStudy, saveWarning, studyButton, studyElement } from '../assets/study/ui.mjs?v=3.2.0';
+import { connectModelStudy } from '../assets/study/model.mjs?v=3.2.0';
+import { accuracy, launchFromLibrary, mastered, study, studyAction } from '../assets/study/progress.mjs?v=3.2.0';
+import {QUESTIONS,REGIONS,makeChoices,Quiz,serializeSession,restoreSession} from './core.mjs?v=3.2.0';
+import {decodeModel,buildAnatomy,Viewer} from './model.mjs?v=3.2.0';
 const $=id=>document.getElementById(id);
 const screens={menu:$('menuScreen'),quiz:$('quizScreen'),results:$('resultsScreen')};
 let viewer=null,quiz=null,lastPool=QUESTIONS,lastMode='mc',currentChoices=[];
@@ -16,20 +17,29 @@ if(preferences&&typeof preferences==='object'){
  if(typeof preferences.ghost==='boolean')$('ghostToggle').checked=preferences.ghost;
 }
 function savePreferences(){writeLocal(PREFS_KEY,{...preferences,autoFocus:$('autoFocus').checked,ghost:$('ghostToggle').checked});}
-function getSavedSession(){
- return progress.saved(restoreSession);
+const resumeReview = studyButton('Resume review', () => resume(true));
+const loading = studyElement('p','Loading 3D model…','study-status');
+loading.setAttribute('role','status');
+screens.menu.querySelector('.mode-grid').before(loading, resumeReview);
+$('resumeButton').textContent = 'Resume full quiz';
+$('clearSavedButton').textContent = 'Clear full quiz';
+let failed = false;
+function getSavedSession(review = false){
+ return progress.saved(restoreSession,review);
 }
 function refreshSavedSession(){
  const saved=getSavedSession();
+ resumeReview.hidden = !getSavedSession(true);
+ resumeReview.disabled = !viewer || failed;
  const reviewEmpty=progress.refreshReview();
- for(const button of [$('mcModeButton'),$('freeModeButton')]) button.disabled=!viewer||reviewEmpty;
- $('savedSession').hidden=!saved;$('resumeButton').disabled=!saved||!viewer;
+ for(const button of [$('mcModeButton'),$('freeModeButton')]) button.disabled=!viewer||failed||reviewEmpty;
+ $('savedSession').hidden=!saved;$('resumeButton').disabled=!saved||!viewer||failed;
  if(saved)$('savedSummary').textContent='Saved '+(saved.quiz.mode==='mc'?'multiple-choice':'free-response')+' quiz · question '+(saved.quiz.index+1)+' of '+saved.quiz.deck.length+' · '+saved.quiz.score+' correct';
 }
 function saveSession(outcome){
  if(quiz&&quiz.current){
   const snapshot=serializeSession(quiz,currentChoices);
-  if(!progress.save(snapshot,outcome))$('storageStatus').textContent='Study progress could not be saved on this device.';
+  if(!progress.save(snapshot,outcome))saveWarning();
  }
  refreshSavedSession();
 }
@@ -43,16 +53,17 @@ for(const region of REGIONS){const option=document.createElement('option');optio
 function show(screen){for(const [name,element] of Object.entries(screens))element.hidden=name!==screen;$('scoreChip').hidden=screen==='menu';$('backToQuestion').hidden=screen!=='quiz';}
 function setView(view){viewer.setView(view);$('orientation').textContent=labels[view];}
 function showMenu(){requestAnimationFrame(()=>screens.menu.scrollIntoView({block:'start'}));saveSession();show('menu');quiz=null;currentChoices=[];for(const t of viewer.anatomy.targets.values()){t.bones.forEach(m=>m.material=m.userData.baseMaterial||viewer.anatomy.boneMaterial);t.overlays.forEach(m=>m.visible=false);}viewer.current=null;viewer.whole();$('focusButton').disabled=true;$('targetHint').textContent='Explore the model';refreshSavedSession();$('modeHeading').setAttribute('tabindex','-1');$('modeHeading').focus({preventScroll:true});}
-function start(mode,pool=null){
- if(!viewer)return;
+function start(mode,pool=null,review=false){
+ if(!viewer||failed)return;
  const priority=pool?null:progress.reviewPool();
  if(priority&&!priority.length)return;
- if(getSavedSession()?.quiz.records.length&&!window.confirm('Replace the unfinished quiz saved on this device?'))return;
+ review = review || !!priority;
+ if(getSavedSession(review)?.quiz.records.length&&!window.confirm(review ? 'Replace your unfinished review?' : 'Replace your unfinished full quiz?'))return;
  lastMode=mode;
  lastPool=pool||priority||QUESTIONS.filter(q=>$('regionSelect').value==='all'||q.region===$('regionSelect').value);
  quiz=new Quiz(mode,lastPool);
  if(priority)quiz.deck=[...priority];
- progress.start();
+ progress.start(review);
  progress.leaveReview();
  show('quiz');
  renderQuestion();
@@ -64,11 +75,13 @@ function renderQuestion(savedChoices=null){
  $('choices').replaceChildren();$('choices').hidden=quiz.mode!=='mc';$('freeForm').hidden=quiz.mode!=='free';$('freeAnswer').disabled=false;$('submitButton').disabled=false;$('freeAnswer').value='';
  currentChoices=quiz.mode==='mc'?(savedChoices||makeChoices(q)):[];
  if(quiz.mode==='mc')currentChoices.forEach((choice,i)=>{const button=document.createElement('button');button.type='button';button.className='answer-button';button.dataset.answer=choice.answer;const n=document.createElement('span');n.className='choice-number';n.textContent=i+1;const label=document.createElement('span');label.textContent=choice.answer;button.append(n,label);button.addEventListener('click',()=>answer(choice.answer));$('choices').append(button);});
+ if(quiz.mode==='mc')fitAnswers($('choices'));
  viewer.highlight(q.id,q.view,$('autoFocus').checked);$('focusButton').disabled=false;$('orientation').textContent=labels[q.view];$('targetHint').textContent='Orange = the structure to identify';
  saveSession();
  if(quiz.mode==='free'&&!quiz.answered)$('freeAnswer').focus({preventScroll:true});
 }
 function answer(text,skip=false){
+ if(failed)return;
  if(!quiz||quiz.answered)return;
  if(quiz.mode==='mc'&&!skip){const selected=[...$('choices').querySelectorAll('button')].find(button=>button.dataset.answer===text);if(selected){selected.classList.add('selected');selected.setAttribute('aria-pressed','true');}}
  if(!skip&&!String(text).trim()){$('feedback').hidden=false;$('feedback').className='feedback wrong';$('feedback').textContent='Type a structure name, or choose “I don’t know.”';$('freeAnswer').focus({preventScroll:true});return;}
@@ -82,11 +95,11 @@ function presentAnswer(record){
  $('factTitle').textContent=q.answer;$('factText').textContent=q.note;const extra=noteFor(q.id);$('landmarkNote').textContent=extra;$('landmarkNote').hidden=!extra;$('factBox').hidden=false;
  for(const button of $('choices').querySelectorAll('button')){button.disabled=true;if(button.dataset.answer===q.answer)button.classList.add('correct');else if(button.dataset.answer===text&&!record.correct)button.classList.add('wrong');else button.classList.add('faded');}
  $('freeAnswer').disabled=true;$('submitButton').disabled=true;$('skipButton').disabled=true;$('nextButton').disabled=false;$('scoreChip').textContent=quiz.score+' / '+quiz.records.length+' correct';$('progressBar').value=quiz.records.length;$('nextButton').focus({preventScroll:true});
- if(innerWidth<=900)$('nextButton').scrollIntoView({block:'nearest'});
+ $('nextButton').scrollIntoView({block:'nearest'});
 }
-function next(){if(!quiz||!quiz.answered)return;if(quiz.next())renderQuestion();else showResults();}
-function resume(){
- const saved=getSavedSession();if(!saved||!viewer){refreshSavedSession();return;}
+function next(){if(failed||!quiz||!quiz.answered)return;if(quiz.next())renderQuestion();else showResults();}
+function resume(review=false){
+ const saved=getSavedSession(review);if(!saved||!viewer||failed){refreshSavedSession();return;}
  progress.resume(saved);
  quiz=saved.quiz;lastMode=quiz.mode;lastPool=[...quiz.deck];
  const regions=new Set(quiz.deck.map(q=>q.region));$('regionSelect').value=regions.size===1?[...regions][0]:'all';
@@ -95,7 +108,9 @@ function resume(){
 }
 function showResults(){
  requestAnimationFrame(()=>screens.results.scrollIntoView({block:'start'}));
- clearSavedSession();show('results');const percent=Math.round(100*quiz.score/quiz.deck.length);$('percentScore').textContent=percent+'%';$('percentScore').style.setProperty('--score',percent);$('rawScore').textContent=quiz.score+' of '+quiz.deck.length+' correct';$('resultSummary').textContent=percent>=90?'Excellent recall — your skeletal anatomy is looking strong.':percent>=70?'Strong work — practice the missed structures to sharpen your recall.':'Keep building momentum — a focused round on missed structures will help.';$('missedButton').hidden=!quiz.missed.length;$('reviewHeading').textContent=quiz.missed.length?'Missed structures · '+quiz.missed.length:'All structures identified';$('reviewList').replaceChildren();
+ finishStudy(quizId,progress.runId,progress.review,serializeSession(quiz,currentChoices).records);
+ $('retryButton').textContent = progress.review ? 'Repeat review' : 'Try another shuffle';
+ show('results');const percent=Math.round(100*quiz.score/quiz.deck.length);$('percentScore').textContent=percent+'%';$('percentScore').style.setProperty('--score',percent);$('rawScore').textContent=quiz.score+' of '+quiz.deck.length+' correct';$('resultSummary').textContent=percent>=90?'Excellent recall — your skeletal anatomy is looking strong.':percent>=70?'Strong work — practice the missed structures to sharpen your recall.':'Keep building momentum — a focused round on missed structures will help.';$('missedButton').hidden=!quiz.missed.length;$('reviewHeading').textContent=quiz.missed.length?'Missed structures · '+quiz.missed.length:'All structures identified';$('reviewList').replaceChildren();
  for(const q of quiz.missed){const card=document.createElement('details');card.className='review-item';const title=document.createElement('summary');title.textContent=q.answer;const p=document.createElement('p');p.textContent=q.note;const record=quiz.records.find(r=>r.question.id===q.id);if(record&&!record.skipped)p.textContent+=' Your answer: '+record.provided;const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Show on skeleton';button.addEventListener('click',()=>{viewer.highlight(q.id,q.view,true);$('focusButton').disabled=false;$('targetHint').textContent=q.answer;$('orientation').textContent=labels[q.view];if(innerWidth<=900)$('viewer').scrollIntoView({behavior:scrollBehavior(),block:'center'});});card.append(title,p,button);$('reviewList').append(card);}
  const stats=study.enabled()?study.get(quizId).stats:{};
  for(const [index,q] of quiz.missed.entries()){
@@ -108,28 +123,44 @@ function showResults(){
  $('scoreChip').textContent=quiz.score+' / '+quiz.deck.length+' correct';$('resultsHeading').setAttribute('tabindex','-1');$('resultsHeading').focus({preventScroll:true});
 }
 $('mcModeButton').addEventListener('click',()=>start('mc'));$('freeModeButton').addEventListener('click',()=>start('free'));
-$('resumeButton').addEventListener('click',resume);$('clearSavedButton').addEventListener('click',()=>clearSavedSession(true));
+$('resumeButton').addEventListener('click',()=>resume());$('clearSavedButton').addEventListener('click',()=>clearSavedSession(true));
 $('autoFocus').addEventListener('change',savePreferences);
 window.addEventListener('study-settings-change',event=>{
  if(event.detail?.enabledChanged&&study.enabled()&&quiz?.current&&
-    !progress.sync(serializeSession(quiz,currentChoices)))$('storageStatus').textContent='Study progress could not be saved on this device.';
+    !progress.sync(serializeSession(quiz,currentChoices)))saveWarning();
  refreshSavedSession();
 });
 const scrollBehavior=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 $('jumpToModel').addEventListener('click',()=>$('viewer').scrollIntoView({behavior:scrollBehavior(),block:'center'}));
 $('backToQuestion').addEventListener('click',()=>{$('quizScreen').scrollIntoView({behavior:scrollBehavior(),block:'start'});if(quiz?.mode==='free'&&!quiz.answered)$('freeAnswer').focus({preventScroll:true});else $('questionTitle').focus({preventScroll:true});});
-$('freeForm').addEventListener('submit',event=>{event.preventDefault();answer($('freeAnswer').value);});$('skipButton').addEventListener('click',()=>answer('',true));$('nextButton').addEventListener('click',next);$('changeMode').addEventListener('click',showMenu);$('menuButton').addEventListener('click',showMenu);$('retryButton').addEventListener('click',()=>start(lastMode,lastPool));$('missedButton').addEventListener('click',()=>start(lastMode,quiz.missed));
+$('freeForm').addEventListener('submit',event=>{event.preventDefault();answer($('freeAnswer').value);});$('skipButton').addEventListener('click',()=>answer('',true));$('nextButton').addEventListener('click',next);$('changeMode').addEventListener('click',showMenu);$('menuButton').addEventListener('click',showMenu);$('retryButton').addEventListener('click',()=>start(lastMode,lastPool,progress.review));$('missedButton').addEventListener('click',()=>start(lastMode,quiz.missed,true));
 for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>setView(button.dataset.view));
 $('focusButton').addEventListener('click',()=>{if(viewer.current)viewer.focus();});$('wholeButton').addEventListener('click',()=>viewer.whole());$('resetView').addEventListener('click',()=>{viewer.reset();$('ghostToggle').checked=false;$('orientation').textContent=labels[viewer.view||'front'];savePreferences();});$('rotateLeft').addEventListener('click',()=>{viewer.rotate(-Math.PI/8);$('orientation').textContent='Rotated view';});$('rotateRight').addEventListener('click',()=>{viewer.rotate(Math.PI/8);$('orientation').textContent='Rotated view';});$('zoomIn').addEventListener('click',()=>viewer.zoom(.8));$('zoomOut').addEventListener('click',()=>viewer.zoom(1.25));$('ghostToggle').addEventListener('change',()=>{viewer.setGhost($('ghostToggle').checked);savePreferences();});
-$('viewer').addEventListener('keydown',event=>{if(!viewer)return;if(['ArrowLeft','ArrowRight','+','=','-'].includes(event.key))event.preventDefault();if(event.key==='ArrowLeft')viewer.rotate(-Math.PI/12);if(event.key==='ArrowRight')viewer.rotate(Math.PI/12);if(event.key==='+'||event.key==='=')viewer.zoom(.85);if(event.key==='-')viewer.zoom(1.18);});
+$('viewer').addEventListener('keydown',event=>{if(!viewer||failed)return;if(['ArrowLeft','ArrowRight','+','=','-'].includes(event.key))event.preventDefault();if(event.key==='ArrowLeft')viewer.rotate(-Math.PI/12);if(event.key==='ArrowRight')viewer.rotate(Math.PI/12);if(event.key==='+'||event.key==='=')viewer.zoom(.85);if(event.key==='-')viewer.zoom(1.18);});
 document.addEventListener('keydown',event=>{if(!quiz||screens.quiz.hidden||event.repeat||event.altKey||event.ctrlKey||event.metaKey)return;if(event.target.closest('input,select,textarea,.settings-trigger,.settings-dialog'))return;if(quiz.answered&&event.key==='Enter'&&!event.target.closest('a,button,summary')){event.preventDefault();next();}else if(quiz.mode==='mc'&&!quiz.answered&&/^[1-4]$/.test(event.key)){event.preventDefault();$('choices').querySelectorAll('button')[Number(event.key)-1]?.click();}});
-function showLoadError(message){$('loadMessage').setAttribute('role','alert');$('loadMessage').hidden=false;$('loadMessage').className='load-message error';$('loadMessage').textContent=message;document.querySelectorAll('.viewer-controls button,.viewer-controls input,#mcModeButton,#freeModeButton').forEach(b=>b.disabled=true);}
+function showLoadError(message){
+ if(failed)return;
+ failed=true;
+ loading.hidden=true;
+ screens.quiz.inert=true;
+ screens.menu.inert=true;
+ const warning=assetStatus(screens.menu,message);
+ warning.scrollIntoView({block:'nearest'});
+ $('loadMessage').setAttribute('role','alert');$('loadMessage').hidden=false;$('loadMessage').className='load-message error';$('loadMessage').textContent=message;document.querySelectorAll('.viewer-controls button,.viewer-controls input,#mcModeButton,#freeModeButton').forEach(b=>b.disabled=true);}
 $('viewer').addEventListener('viewerError',event=>showLoadError(event.detail));
 refreshSavedSession();
 try {
  const [mr,br]=await Promise.all([fetch(new URL('skeleton.json?v=1.3.5',import.meta.url),{cache:'no-cache'}),fetch(new URL('skeleton.bin?v=1.3.5',import.meta.url),{cache:'no-cache'})]);if(!mr.ok||!br.ok)throw Error('Model files could not be loaded.');
  const [manifest,buffer]=await Promise.all([mr.json(),br.arrayBuffer()]);const anatomy=buildAnatomy(decodeModel(manifest,buffer));
  for(const q of QUESTIONS)if(!anatomy.targets.has(q.id))throw Error('A target is missing from the skeleton.');
- viewer=new Viewer($('viewer'),anatomy);viewer.setGhost($('ghostToggle').checked);$('loadMessage').hidden=true;document.querySelectorAll('.viewer-controls button,.viewer-controls input,#mcModeButton,#freeModeButton').forEach(b=>b.disabled=false);$('focusButton').disabled=true;refreshSavedSession();
- launchFromLibrary(studyAction(), { hasSavedRun: getSavedSession, resume, start });
+ viewer=new Viewer($('viewer'),anatomy);
+ loading.hidden=true;
+ viewer.controls.addEventListener('change',()=>{
+   const direction=viewer.camera.position.clone().sub(viewer.controls.target).normalize();
+   const angle=direction.z>.9999?'front':direction.z<-.9999?'back':direction.x>.9999?'side':direction.x<-.9999?'otherSide':null;
+   $('orientation').textContent=labels[angle] || 'Rotated view';
+ });
+ viewer.setGhost($('ghostToggle').checked);$('loadMessage').hidden=true;document.querySelectorAll('.viewer-controls button,.viewer-controls input,#mcModeButton,#freeModeButton').forEach(b=>b.disabled=false);$('focusButton').disabled=true;refreshSavedSession();
+ if(studyAction()==='resume-review' && getSavedSession(true))resume(true);
+ else launchFromLibrary(studyAction(), { hasSavedRun: getSavedSession, resume, start });
 } catch(error){console.error(error);showLoadError(location.protocol==='file:'?'Open this quiz through GitHub Pages or a local web server. See README.txt in the download for local preview instructions.':'The 3D skeleton could not load. Refresh the page and check that WebGL is enabled and all quiz files were uploaded.');}

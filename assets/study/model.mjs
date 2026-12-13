@@ -1,12 +1,13 @@
 // Keep the model viewers and their native session format independent of the
 // study library. The library adds a run ID and tracks new graded answers.
-import { exitStudyAction, newRunId, study, studyAction, studyReviewPool, trackQuizOpen } from './progress.mjs?v=2.1.0-recent';
-import { mountReviewPrompt } from './ui.mjs?v=2.1.0-recent';
+import { exitStudyAction, newRunId, study, studyAction, studyReviewPool, trackQuizOpen } from './progress.mjs?v=3.2.0';
+import { mountReviewPrompt } from './ui.mjs?v=3.2.0';
 
 export function connectModelStudy(quizId, menu, questions, onFullQuiz) {
   trackQuizOpen(quizId);
   let runId = null;
   let starting = false;
+  let review = false;
   let reviewing = studyAction() === 'review';
   const updatePrompt = mountReviewPrompt(menu, () => {
     leaveReview();
@@ -29,20 +30,22 @@ export function connectModelStudy(quizId, menu, questions, onFullQuiz) {
     refreshReview();
   }
 
-  function start() {
+  function start(isReview = false) {
+    review = isReview;
     runId = newRunId();
     starting = true;
   }
 
-  function saved(restore) {
+  function saved(restore, isReview = false) {
     if (!study.enabled()) return null;
-    const session = study.get(quizId).session;
+    const session = study.get(quizId)[isReview ? 'reviewSession' : 'session'];
     const restored = typeof session?.runId === 'string' ? restore(session) : null;
-    return restored ? { ...restored, runId: session.runId } : restore(study.getLegacySession(quizId));
+    return restored ? { ...restored, review: isReview, runId: session.runId } : isReview ? null : restore(study.getLegacySession(quizId));
   }
 
   function resume(savedRun) {
     if (savedRun.runId) {
+      review = savedRun.review;
       runId = savedRun.runId;
       starting = false;
     } else {
@@ -53,22 +56,22 @@ export function connectModelStudy(quizId, menu, questions, onFullQuiz) {
 
   function save(session, outcome) {
     if (!study.enabled()) return true;
-    const successful = study.save(quizId, { ...session, runId }, { start: starting, outcome });
+    const successful = study.save(quizId, { ...session, runId, review }, { start: starting, outcome });
     if (successful) starting = false;
     return successful;
   }
 
   function clear(discard = false) {
-    if (discard || (study.enabled() && runId)) return study.clearSession(quizId, discard ? undefined : runId);
+    if (discard || (study.enabled() && runId)) return study.clearSession(quizId, discard ? undefined : runId, !discard && review);
     return true;
   }
 
   function sync(session) {
-    const existing = study.get(quizId).session;
-    if ((existing && existing.runId !== runId) || (!existing && study.getLegacySession(quizId))) return true;
+    const existing = study.get(quizId)[review ? 'reviewSession' : 'session'];
+    if ((existing && existing.runId !== runId) || (!review && !existing && study.getLegacySession(quizId))) return true;
     if (!existing) starting = true;
     return save(session);
   }
 
-  return { reviewPool, refreshReview, leaveReview, start, saved, resume, save, clear, sync };
+  return { get review() { return review; }, get runId() { return runId; }, reviewPool, refreshReview, leaveReview, start, saved, resume, save, clear, sync };
 }

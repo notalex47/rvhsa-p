@@ -37,3 +37,10 @@ test('changing the displayed arrow size keeps the exact tip', () => {
     assert.match(paths.stem,/ L 30 20$/);
   }
 });
+
+test('single-letter structures match as phrases',()=>{
+  const quiz={unit:'4',terms:'sarcomere i band a band z line'};
+  assert.ok(matchesQuiz(quiz,'Unit 04 Z-line'));
+  assert.equal(matchesQuiz(quiz,'M line'),false);
+  assert.equal(matchesQuiz({terms:'cardiac conduction bachmann band'},'A band'),false);
+});

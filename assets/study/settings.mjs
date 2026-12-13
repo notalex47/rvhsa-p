@@ -1,4 +1,4 @@
-import { preferenceKey, study } from './progress.mjs?v=2.1.0-recent';
+import { preferenceKey, study } from './progress.mjs?v=3.2.0';
 
 const header = document.querySelector('.quiz-header-nav, .study-home .header-inner');
 const trigger = document.createElement('button');
@@ -74,10 +74,13 @@ remember.addEventListener('change', () => {
   if (saved) notifyStudyChange();
 });
 dialog.querySelector('#clearStudyProgress').addEventListener('click', () => {
-  if (!window.confirm('Clear saved quiz attempts and mastery history on this device?')) return;
+  if (!window.confirm('End active quizzes and clear all saved attempts and mastery history on this device?')) return;
   const cleared = study.clearAll();
   status.textContent = cleared ? 'Saved study progress was cleared.' : 'Saved study progress could not be cleared.';
-  if (cleared) notifyStudyChange();
+  if (cleared) {
+    notifyStudyChange();
+    if (document.querySelector('#quizScreen')) location.replace(location.pathname);
+  }
 });
 window.addEventListener('storage', event => {
   refreshSettings();
