@@ -38,6 +38,13 @@ async function recovery(browser) {
   page.setDefaultTimeout(8000);
   const quiz='limbic-system-quiz/';
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rvhs-study-v1:quiz:limbic-system-quiz')));
+  // Simulate a returning browser with the previous dashboard files cached.
+  await page.route('**/study/home.mjs?v=3.2.0', route=>route.abort());
+  await page.route('**/study/course.mjs', route=>route.abort());
+  await page.goto('#progress');
+  const counts = () => page.locator('#dashboard .meter small').allTextContents();
+  const empty = [245,49,19,54,77,20,26].map(n=>'0/'+n+' practiced · 0 mastered');
+  assert.deepEqual(await counts(),empty);
   await page.goto(quiz+'?study=start');
   const other=await context.newPage();
   await other.goto(quiz+'?study=start');
@@ -47,9 +54,15 @@ async function recovery(browser) {
   await other.waitForSelector('#saveWarning');
   assert.deepEqual((await saved()).session,full);
   await other.close();
+  await page.goto('#progress');
+  const partial = [...empty];
+  partial[0] = '1/245 practiced · 0 mastered';
+  partial[2] = '1/19 practiced · 0 mastered';
+  assert.deepEqual(await counts(),partial);
   await page.goto('#review');
   await page.click('.study-review-group summary');
   await page.click('.study-review-group a');
+  await page.waitForSelector('.study-review-prompt:visible');
   assert.equal(await page.isVisible('#menuScreen > .muted'),false);
   await page.click('#freeModeButton');
   assert.match(await page.innerText('#questionCount'),/1 OF 1/i);
@@ -58,7 +71,10 @@ async function recovery(browser) {
   const review=(await saved()).reviewSession;
   await page.click('.all-quizzes-link');
   await page.waitForSelector('.study-review-group[open]');
-  await page.goto(quiz+'?study=resume-review');
+  await page.goto('#unit-2');
+  const lesson = page.locator('.lesson').filter({hasText:'Limbic System'});
+  assert.match(await lesson.innerText(),/1 question · Diagram/);
+  await lesson.locator('.go').click();
   await page.waitForSelector('#nextButton:enabled');
   assert.equal((await saved()).reviewSession.runId,review.runId);
   await page.click('#nextButton');

@@ -73,47 +73,68 @@ This history uses the repository's GitHub commits, merged pull requests, and [ho
 
 GitHub history supplies the three previously missing dates and corrects five dates from the older homepage notes: 1.2.1 to September 21, 1.3.0 to October 1, 1.3.3 to October 2, and 1.3.4–1.3.5 to October 3, 2026. Early versions originally appeared as 1.0, 1.1, 2.0, 2.1, 2.2, and 3.0; the [October 1 numbering change](https://github.com/notalex47/rvhsa-p/commit/30d9a52809ad65c5be156b956cbfa465f0eacb32) renamed those same releases to 1.1.0, 1.1.1, 1.2.0, 1.2.1, 1.2.2, and 1.3.0. The dates follow the original changes, rather than the later renaming.
 
-### 3.2.0 · Practice and review
+### 3.2.0 · December 12, 2026 · Practice & Review
 
-Each quiz saves one regular attempt and one missed-item review separately on this browser. Use **Choose mode** to resume either. Both contribute to the same history. Practiced counts targets attempted at least once, including skips. Mastery still requires two correct answers and at least 75% accuracy. Clearing progress ends active attempts.
+**Context:** Keep full quizzes and missed-item reviews separate so students can switch between them without losing their place.
 
-Search prioritizes exact names and aliases. Quiz screens adapt to short viewports, guard against missing visuals and report conflicting saves. Reload saved work before continuing if another tab changed your attempt.
+- Resume an unfinished quiz or review from Choose mode. Both rounds contribute to the same progress history.
+- See practiced and mastered counts separately and check newly mastered structures after each round.
+- Find short anatomy terms more accurately and use compact answer choices on small screens.
+- Pause grading when a diagram or model is unavailable and warn students when another tab has changed a saved answer.
 
-### 3.1.0 · Personalized course dashboard
+**GitHub record:** [PR #32](https://github.com/notalex47/rvhsa-p/pull/32), merged December 12.
 
-Start with Foundations or continue the latest practice on this browser. Browse six illustrated units, review misses by unit or open **My progress** to see mastery across the course. Opening a unit does not change the recommendation. Turn off progress saving to use the introductory dashboard.
+### 3.1.0 · December 11, 2026 · Personalized Course Dashboard
 
-### 3.0.0 · RVHS study library redesign
+**Context:** Help students find their next activity across six units.
+
+- Start with Foundations or continue recent practice on this device. Browsing a unit keeps the recommendation unchanged.
+- Browse six illustrated units, review missed structures by unit and track mastery in My progress.
+- Turn off progress saving in Settings to return to the introductory dashboard.
+
+**GitHub record:** [PR #30](https://github.com/notalex47/rvhsa-p/pull/30), merged December 11.
+
+### 3.0.0 · December 11, 2026 · RVHS Study Library Redesign
+
+**Context:** Bring all 15 quizzes into one illustrated library with shared study controls.
 
 - Filter the illustrated library by unit or search across units. Start or resume a quiz directly, or use **Choose mode** for free response.
 - Expand diagrams, use **I don’t know** to reveal an answer and add it to missed practice, and review structures from the sidebar.
 - Use the same compact practice layout across all 15 quizzes. Camera angles and extra 3D viewing preferences are under **Camera angles & options**.
 - Saved progress, mastery history, and appearance preferences carry over on the same device and origin.
 
-### 2.1.0 · Search, Saved Quizzes & Mastery Review
+**GitHub record:** [PR #29](https://github.com/notalex47/rvhsa-p/pull/29), merged December 11.
+
+### 2.1.0 · December 11, 2026 · Search, Saved Quizzes & Mastery Review
+
+**Context:** Help students find structures, resume unfinished quizzes and revisit missed answers on the same device.
 
 - Search by quiz, unit, or anatomy term from the top of the homepage. Start a quiz or resume an unfinished attempt in one click. The homepage shows the last-opened quiz, starting with Anatomical Regions on a new device.
 - Save progress on this device by default. Use Settings to opt out, clear saved progress, or choose System, Light, or Dark appearance.
 - Track accuracy on the device and prioritize missed structures until the student reaches at least 75% accuracy and two correct answers.
 - Use consistent arrows for individual image targets and shared image quiz controls. Both 3D quizzes keep their original models and highlighting.
 
-[Homepage patch note](index.html#version-2-1-0)
+**GitHub record:** [PR #26](https://github.com/notalex47/rvhsa-p/pull/26), [PR #27](https://github.com/notalex47/rvhsa-p/pull/27), [PR #28](https://github.com/notalex47/rvhsa-p/pull/28), merged December 11.
 
-### 1.5.1 · Digestive System Unit
+### 1.5.1 · December 10, 2026 · Digestive System Unit
+
+**Context:** Add Unit 6 and distinguish whole intestines from their individual parts.
 
 - Add orange-themed Unit 6 with a 26-target Digestive System Quiz based on the supplied reference.
 - Shade each whole intestine for organ-level questions. Use pointers and a separate prompt when students need to identify one specific part.
 - Support multiple choice and free response, zoom, explanations, and missed-item practice.
 
-[Homepage patch note](index.html#version-1-5-1)
+**GitHub record:** [PR #24](https://github.com/notalex47/rvhsa-p/pull/24), [PR #25](https://github.com/notalex47/rvhsa-p/pull/25), merged December 10.
 
-### 1.5.0 · Cardiovascular System Unit
+### 1.5.0 · December 10, 2026 · Cardiovascular System Unit
+
+**Context:** Introduce Unit 5 with separate diagrams for heart anatomy and electrical conduction.
 
 - Add blue-themed Unit 5 with Heart Anatomy (13 structures) and Cardiac Conduction (7 structures), using unlabeled illustrations based on the supplied references.
 - Reuse the diagram quiz engine for multiple choice, free response, arrow targets, zoom, answer explanations, and missed-structure practice.
 - Display “Bicuspid valve” as the answer and also accept “mitral valve” in free response.
 
-[Homepage patch note](index.html#version-1-5-0)
+**GitHub record:** [PR #23](https://github.com/notalex47/rvhsa-p/pull/23), merged December 10.
 
 ### 1.4.2 · November 16, 2026 · Precise Muscle Diagram Pointers & Zoom
 
