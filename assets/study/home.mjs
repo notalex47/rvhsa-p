@@ -1,10 +1,16 @@
-import { accuracy, study } from './progress.mjs?v=2.1.0-recent';
-import { studyElement as el } from './ui.mjs?v=3.0.0';
-import { matchesQuiz, normalize, launchLabel } from './library.mjs';
+import { accuracy, study } from './progress.mjs?v=3.2.0';
+import { studyElement as el } from './ui.mjs?v=3.2.0';
+import { matchesQuiz, normalize, launchLabel } from './library.mjs?v=3.2.0';
 import { syllabus, activity, summarize, recommend } from "./course.mjs";
 
 const get = id => document.getElementById(id);
 const search = get('quizSearch');
+document.querySelector('.skip-link').onclick = event => {
+  event.preventDefault();
+  get('main').focus();
+};
+const launch = session => session?.review ? '?study=resume-review' : '?study=start';
+const expanded = new Set();
 const links = [...get('sidebar').querySelectorAll('nav a')];
 const quizzes = Array.from(document.querySelectorAll('.quiz-card'), card => {
   const href = card.querySelector('.choose').getAttribute('href');
@@ -24,6 +30,7 @@ async function addStructureTerms(quiz) {
   const data = await import(url.href);
   const questions = variant ? data.QUIZZES[variant].questions : (data.QUIZ?.questions ?? data.QUESTIONS);
   const names = questions.flatMap(question => [question.answer, ...(question.aliases ?? [])]);
+  quiz.names = names.map(normalize);
   quiz.terms += ' ' + normalize(names.join(' '));
 }
 
@@ -44,6 +51,10 @@ function filter() {
   if (!dash.hidden) renderCourse(dash,hash);
   get('library-heading').textContent = query ? 'Search results' : 'All quizzes';
   get('clearQuizSearch').hidden = !search.value;
+  const exact = quiz => query && (quiz.names?.includes(query) || normalize(quiz.title) === query);
+  const ranked = [...quizzes].sort((a,b)=>Number(!!exact(b))-Number(!!exact(a)));
+  const grid = get('catalog').querySelector('.quiz-grid');
+  ranked.forEach(({card},i)=>{ if(grid.children[i]!==card) grid.insertBefore(card,grid.children[i]); });
   let count = 0;
   for (const quiz of quizzes) {
     quiz.card.hidden = !!query && !matchesQuiz(quiz, query);
@@ -77,17 +88,17 @@ function progress(label, value, max) {
 
 // Only fixed course metadata and numeric summaries enter these templates.
 function meter(item) {
-  return `<div class="meter"><progress max="${item.total}" value="${item.learned}" aria-label="Mastery"></progress>${item.percent}% mastery</div>`;
+  return `<div class="meter"><small>${item.practiced}/${item.total} practiced · ${item.learned} mastered</small><progress max="${item.total}" value="${item.learned}" aria-label="Mastery"></progress>${item.percent}% mastery</div>`;
 }
 function art(u) {
   return `<div class="plate" style="--accent:${u.color}"><img src="assets/units/${u.id}.svg" alt=""></div>`;
 }
 function row(q) {
-  const label = q.session ? 'Resume' : q.time ? 'Practice again' : 'Start';
+  const label = q.session ? (q.session.review ? 'Resume review' : 'Resume quiz') : q.time ? 'Practice again' : 'Start';
   return `<article class="lesson">
     <img src="${q.card.querySelector('img').getAttribute('src')}" alt="">
     <div><h3>${q.title}</h3><small>${q.total} questions · ${q.title.includes('3D')?'3D model':'Diagram'} · ${q.status}</small></div>
-    <a href="${q.href}?study=start" class="go">${label} →</a>
+    <a href="${q.href}${launch(q.session)}" class="go">${label} →</a>
     <a href="${q.href}">Choose mode</a></article>`;
 }
 const reviewLink = u => `<a class="review-link" href="#review-${u.id}">Review missed structures (${u.missed}) →</a>`;
@@ -117,6 +128,10 @@ function renderCourse(dash,hash) {
       dash.append(el('h3',u.name));
       for (const q of u.items.filter(q=>q.missed)) {
         const group = el('details','','study-review-group');
+        group.open = expanded.has(q.id);
+        group.ontoggle = () => {
+          if (group.isConnected) group.open ? expanded.add(q.id) : expanded.delete(q.id);
+        };
         const link = el('a','Review '+q.title+' →');
         link.href=q.href+'?study=review';
         group.append(el('summary',q.title+' · '+q.missed),link);
@@ -129,7 +144,7 @@ function renderCourse(dash,hash) {
   if (hash==='#progress') {
     const recent = units.flatMap(u=>u.items).filter(q=>q.time).sort((a,b)=>b.time-a.time);
     dash.innerHTML = `${back}<h2>My progress</h2>
-      <p>${all.learned} of ${all.total} structures mastered · <a href="#review">${all.missed} to review</a></p>${meter(all)}
+      <p>Master a structure with at least two correct answers and 75% accuracy.</p><p> <a href="#review">${all.missed} to review</a></p>${meter(all)}
       ${recent.length?'':study.enabled()?'<p>Start a quiz to see your progress here.</p>':'<p>Enable progress saving in Settings to track your practice.</p>'}
       ${units.map(u=>`<a class="lesson" href="#unit-${u.id}">${u.name}${meter(u)}</a>`).join('')}
       ${recent.length?'<h2>Recently practiced</h2>'+recent.slice(0,3).map(row).join(''):''}`;
@@ -137,7 +152,7 @@ function renderCourse(dash,hash) {
   }
   const {unit:u,quiz,action} = recommend(units);
   const first = action==='Start learning';
-  const target = quiz ? quiz.href+'?study=start' : u.missed && action==='Review missed' ? '#review-'+u.id : '#unit-'+u.id;
+  const target = quiz ? quiz.href+launch(quiz.session) : u.missed && action==='Review missed' ? '#review-'+u.id : '#unit-'+u.id;
   const caption = first ? 'Start your anatomy journey' : quiz?.session ? 'Pick up where you left off' : 'Keep the momentum going';
   const detail = quiz && !first ? quiz.title + (quiz.session ? ' · Question '+(quiz.session.index+1)+' of '+quiz.session.deck.length : '') : u.description;
   dash.innerHTML = `<section class="feature"><div><span class="label">${caption}</span>
@@ -158,10 +173,12 @@ function refresh() {
     return {id,name,description,color,items,...totals};
   });
   get('missedCount').textContent=summarize(units).missed;
-  for (const {card,session,title,learned,total,time} of units.flatMap(u=>u.items)) {
+  for (const {card,session,title,learned,total,time,href} of units.flatMap(u=>u.items)) {
     const button=card.querySelector('.quiz-link');
-    button.querySelector('span').textContent=launchLabel(session);
-    button.setAttribute('aria-label',launchLabel(session)+' · '+title);
+    button.href=href+launch(session);
+    const labelText=session?.review?'Resume review':launchLabel(session);
+    button.querySelector('span').textContent=labelText;
+    button.setAttribute('aria-label',labelText+' · '+title);
     const history=card.querySelector('.history');
     history.hidden=!time;
     const value=session ? session.index+Number(!!session.answered) : learned;
@@ -214,7 +231,7 @@ refresh();
 navigate();
 document.addEventListener('click', e => {
   if (e.target.closest('main a[href]:not([href^="#"])')) {
-    const state = {hash:location.hash || '#home', y:scrollY, query:search.value};
+    const state = {hash:location.hash || '#home', y:scrollY, query:search.value, expanded:[...expanded]};
     history.replaceState({library:state},'');
     try {
       sessionStorage.setItem('rvhs-return', JSON.stringify(state));
@@ -222,6 +239,7 @@ document.addEventListener('click', e => {
   }
 });
 function restoreLibrary(state) {
+  for (const id of state?.expanded ?? []) expanded.add(id);
   search.value = state?.query || '';
   searchLibrary().then(() => requestAnimationFrame(() => scrollTo(0,state?.y || 0)));
 }

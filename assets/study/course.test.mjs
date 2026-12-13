@@ -22,7 +22,7 @@ test('review, advance and revisit follow the unit sequence',()=>{
 
 test('mastery weights individual targets across units',()=>{
   assert.deepEqual(summarize([unit({...item(1),learned:2}),unit({...item(1),total:8})]),
-    {total:10,learned:2,missed:0,percent:20});
+    {total:10,practiced:0,learned:2,missed:0,percent:20});
 });
 
 test('disabled saving ignores saved data and legacy runs',()=>{
@@ -38,4 +38,9 @@ test('unfinished attempts take priority over review status',()=>{
   delete data.session;
   Object.assign(data.stats.x,{attempts:2,correct:2});
   assert.equal(activity({total:1},store).status,'Mastered');
+});
+
+test('prioritize an unfinished review over a more recent completed quiz',()=>{
+  const review=item(2,{review:true});
+  assert.equal(recommend([unit(review,item(3))]).action,'Resume review');
 });

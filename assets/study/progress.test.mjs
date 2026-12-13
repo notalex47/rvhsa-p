@@ -152,3 +152,38 @@ test('unavailable browser storage leaves study saving disabled', () => {
   assert.equal(store.clearAll(), false);
   assert.deepEqual(store.get(quiz), { session: null, stats: {} });
 });
+
+test('review and full saves advance independently and share mastery',()=>{
+  const {store}=memoryStore();
+  const review={...initial,review:true,runId:'review'};
+  const outcome={id:firstId,label:'Femoral',correct:true};
+  for(const run of [initial,review]){
+    assert.ok(store.save(quiz,run,{start:true}));
+    assert.ok(store.save(quiz,{...run,answered:true},{outcome}));
+  }
+  const data=store.get(quiz);
+  assert.deepEqual(data.reviewSession.gained,[firstId]);
+  assert.equal(data.stats[firstId].attempts,2);
+  store.clearSession(quiz,review.runId,true);
+  assert.deepEqual(store.get(quiz).session,data.session);
+  assert.equal(store.get(quiz).reviewSession,null);
+  store.clearAll();
+  assert.equal(store.save(quiz,{...initial,index:1}),false);
+  assert.ok(store.save(quiz,{...initial,runId:'fresh'},{start:true}));
+});
+
+test('a conflicting answer cannot overwrite the first tab on Next',()=>{
+  for(const field of ['answers','records']){
+    const {store}=memoryStore();
+    store.save(quiz,initial,{start:true});
+    const answered={...initial,answered:true,[field]:[{provided:'wrong'}]};
+    const outcome={id:firstId,label:'Femoral',correct:false};
+    store.save(quiz,answered,{outcome});
+    const stale={...answered,[field]:[{provided:'Femoral'}]};
+    assert.equal(store.save(quiz,stale,{outcome:{...outcome,correct:true}}),false);
+    assert.equal(store.save(quiz,{...stale,index:1,answered:false}),false);
+    assert.equal(store.clearSession(quiz,stale.runId,false,stale[field]),false);
+    assert.equal(store.get(quiz).stats[firstId].correct,0);
+    assert.deepEqual(store.get(quiz).session[field],answered[field]);
+  }
+});

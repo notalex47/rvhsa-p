@@ -2,7 +2,7 @@
 
 A browser-based study library for RVHS Anatomy & Physiology students. Practice identifying structures on unlabeled diagrams and interactive 3D models, check answers, and revisit topics that need more work. The site emphasizes active recall: multiple choice helps with recognition, while free response asks students to name a structure without answer choices.
 
-The current library is **version 3.1.0**, with **15 quizzes across six units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
+The current library is **version 3.2.0**, with **15 quizzes across six units**. Start at [the quiz library](index.html); its [Patch Notes](index.html#patch-notes) give a shorter release overview.
 
 ## Quiz library
 
@@ -65,11 +65,19 @@ node muscular-system-3d-quiz/quiz.test.mjs
 
 These checks cover question sets, diagram targets, answer aliases, randomized choices, model attachments and highlights, and muscular 3D session handling.
 
+For the full regression pass, run `node --test`. To exercise the site in Chromium, serve the repository root with `python3 -m http.server 3100 --bind 127.0.0.1` and run `node scripts/browser-check.cjs` in a second terminal with Playwright available to Node. Set `CHROMIUM` to the browser executable if it differs from `/usr/bin/chromium`. The browser checks use isolated storage, submit all 245 answer keys in both modes, and simulate review, save conflicts and asset failures. They validate scoring and behavior, not the medical accuracy of the illustrations.
+
 ## Changelog
 
 This history uses the repository's GitHub commits, merged pull requests, and [homepage patch notes](index.html#patch-notes). The repository has no formal GitHub Releases or version tags. Dates below identify when the corresponding changes first reached `main`, using **America/Denver** time; they are not independently verified deployment or chat dates. Follow-up work kept under an existing version is described within that version. Each entry links to its supporting GitHub record.
 
 GitHub history supplies the three previously missing dates and corrects five dates from the older homepage notes: 1.2.1 to September 21, 1.3.0 to October 1, 1.3.3 to October 2, and 1.3.4–1.3.5 to October 3, 2026. Early versions originally appeared as 1.0, 1.1, 2.0, 2.1, 2.2, and 3.0; the [October 1 numbering change](https://github.com/notalex47/rvhsa-p/commit/30d9a52809ad65c5be156b956cbfa465f0eacb32) renamed those same releases to 1.1.0, 1.1.1, 1.2.0, 1.2.1, 1.2.2, and 1.3.0. The dates follow the original changes, rather than the later renaming.
+
+### 3.2.0 · Practice and review
+
+Each quiz saves one regular attempt and one missed-item review separately on this browser. Use **Choose mode** to resume either. Both contribute to the same history. Practiced counts targets attempted at least once, including skips. Mastery still requires two correct answers and at least 75% accuracy. Clearing progress ends active attempts.
+
+Search prioritizes exact names and aliases. Quiz screens adapt to short viewports, guard against missing visuals and report conflicting saves. Reload saved work before continuing if another tab changed your attempt.
 
 ### 3.1.0 · Personalized course dashboard
 

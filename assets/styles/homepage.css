@@ -179,3 +179,10 @@ h1 small { display:block; font-size:.78rem; letter-spacing:.02em; color:var(--mu
   #drawer { width:30px }
 }
 @media(max-width:590px) { .chapters { grid-template-columns:1fr } }
+
+.meter { flex-wrap:wrap; gap:6px }
+.meter small { flex:1 0 100%; font-size:.8rem }
+.meter progress { flex:1; min-width:0 }
+#drawer { min-width:44px; min-height:44px }
+.lesson > a, .study-review-group a, #dashboard summary { min-height:44px; align-content:center }
+.lesson > a { flex-shrink:0 }

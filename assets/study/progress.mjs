@@ -56,20 +56,26 @@ export function createStudyStore(getStorage = () => globalThis.localStorage, now
       Number.isSafeInteger(result?.attempts) && result.attempts > 0 &&
       Number.isSafeInteger(result.correct) && result.correct >= 0 && result.correct <= result.attempts &&
       Number.isFinite(result.lastAnswered) && typeof result.label === 'string'));
-    return { session: data.session ?? null, stats };
+    return { session: data.session ?? null, reviewSession: data.reviewSession ?? null, stats };
   }
 
   function save(quizId, session, { start = false, outcome } = {}) {
     if (!enabled()) return false;
     const data = get(quizId);
-    const prior = data.session;
+    const slot = session.review ? 'reviewSession' : 'session';
+    const prior = data[slot];
     if (!start) {
       if (prior?.runId !== session.runId || prior.index > session.index) return false;
+      // A second tab may have answered the same question differently.
+      const history = prior.answers ?? prior.records ?? [];
+      const incoming = session.answers ?? session.records ?? [];
+      if (JSON.stringify(history) !== JSON.stringify(incoming.slice(0, history.length))) return false;
       if (prior.index === session.index && prior.answered) return session.answered;
     }
     const newAnswer = prior?.runId === session.runId
       ? prior.index === session.index && !prior.answered
       : start;
+    const gained = new Set(!start && Array.isArray(prior.gained) ? prior.gained : []);
     if (outcome && newAnswer && session.answered && session.deck[session.index] === outcome.id) {
       const previous = Object.hasOwn(data.stats, outcome.id) ? data.stats[outcome.id] : null;
       data.stats = {
@@ -81,9 +87,11 @@ export function createStudyStore(getStorage = () => globalThis.localStorage, now
           lastAnswered: now()
         }
       };
+      if (mastered(data.stats[outcome.id]) && (!previous || !mastered(previous))) gained.add(outcome.id);
     }
-    const saved = write(keyFor(quizId), { version: 1, ...data, session: { ...session, updatedAt: now() } });
-    if (saved && start) removeLegacySession(quizId);
+    const saved = write(keyFor(quizId), { version: 1, ...data,
+      [slot]: { ...session, ...(gained.size ? {gained:[...gained]} : {}), updatedAt: now() } });
+    if (saved && start && !session.review) removeLegacySession(quizId);
     return saved;
   }
 
@@ -96,11 +104,14 @@ export function createStudyStore(getStorage = () => globalThis.localStorage, now
     } catch { return false; }
   }
 
-  function clearSession(quizId, runId) {
+  function clearSession(quizId, runId, review = false, completed) {
+    const slot = review ? "reviewSession" : "session";
     const data = get(quizId);
-    if (runId && data.session?.runId !== runId) return true;
-    if (data.session && !write(keyFor(quizId), { version: 1, ...data, session: null })) return false;
-    return removeLegacySession(quizId);
+    const saved = data[slot];
+    if (runId && saved?.runId !== runId) return !completed;
+    if (completed && JSON.stringify(saved.answers ?? saved.records) !== JSON.stringify(completed)) return false;
+    if (data[slot] && !write(keyFor(quizId), { version: 1, ...data, [slot]: null })) return false;
+    return review || removeLegacySession(quizId);
   }
 
   function getLegacySession(quizId) {

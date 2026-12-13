@@ -191,17 +191,23 @@ export class Viewer {
   this.controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;
   this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(host);
   this.resize();this.frame(anatomy.allBox,'front');
-  this.renderer.setAnimationLoop(()=>{this.controls.update();this.renderer.render(this.scene,this.camera);});
+  this.controls.addEventListener('change',()=>{this.needsRender=true;});
+  this.renderer.setAnimationLoop(()=>{
+   if(this.controls.update()||this.needsRender){
+    this.renderer.render(this.scene,this.camera);
+    this.needsRender=false;
+   }
+  });
   this.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();host.dispatchEvent(new CustomEvent('viewerError',{detail:'The 3D graphics context was lost. Reload this page to restore the skeleton.'}));});
  }
- resize(){const {width,height}=this.host.getBoundingClientRect();if(!width||!height)return;this.renderer.setSize(width,height,false);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();}
+ resize(){const {width,height}=this.host.getBoundingClientRect();if(!width||!height)return;this.renderer.setSize(width,height,false);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();this.needsRender=true;}
  frame(box,view=this.view){
   this.view=view;const center=box.getCenter(new THREE.Vector3());const size=box.getSize(new THREE.Vector3());
   const dir=view==='back'?new THREE.Vector3(0,0,-1):view==='side'?new THREE.Vector3(1,0,0):view==='otherSide'?new THREE.Vector3(-1,0,0):new THREE.Vector3(0,0,1);
   const horizontal=view==='side'||view==='otherSide'?size.z:size.x;
   const verticalFov=THREE.MathUtils.degToRad(this.camera.fov);const horizontalFov=2*Math.atan(Math.tan(verticalFov/2)*this.camera.aspect);
   const distance=Math.max(size.y/(2*Math.tan(verticalFov/2)),horizontal/(2*Math.tan(horizontalFov/2)),0.065)*1.36+Math.max(size.x,size.z)*0.4;
-  this.controls.target.copy(center);this.camera.position.copy(center).addScaledVector(dir,distance);this.camera.up.set(0,1,0);this.camera.lookAt(center);this.controls.update();
+  this.controls.target.copy(center);this.camera.position.copy(center).addScaledVector(dir,distance);this.camera.up.set(0,1,0);this.camera.lookAt(center);this.controls.update();this.needsRender=true;
  }
  highlight(id,view='front',autoFocus=true){
   this.current=id;this.view=view;this.defaultView=view;
@@ -214,7 +220,7 @@ export class Viewer {
  reset(){this.setGhost(false);this.focused=Boolean(this.current);this.frame(this.current?this.anatomy.targets.get(this.current).box:this.anatomy.allBox,this.current?(this.defaultView||'front'):'front');}
  whole(){this.focused=false;this.frame(this.anatomy.allBox,this.view);}
  setView(view){this.frame(this.focused&&this.current?this.anatomy.targets.get(this.current).box:this.anatomy.allBox,view);}
- setGhost(on){this.ghost=on;const m=this.anatomy.boneMaterial;m.transparent=on;m.opacity=on?0.19:1;m.depthWrite=!on;m.needsUpdate=true;}
+ setGhost(on){this.ghost=on;const m=this.anatomy.boneMaterial;m.transparent=on;m.opacity=on?0.19:1;m.depthWrite=!on;m.needsUpdate=true;this.needsRender=true;}
  rotate(angle){const d=this.camera.position.clone().sub(this.controls.target);d.applyAxisAngle(new THREE.Vector3(0,1,0),angle);this.camera.position.copy(this.controls.target).add(d);this.controls.update();}
  zoom(factor){const d=this.camera.position.clone().sub(this.controls.target);d.multiplyScalar(factor);d.clampLength(this.controls.minDistance,this.controls.maxDistance);this.camera.position.copy(this.controls.target).add(d);this.controls.update();}
 }

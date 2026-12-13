@@ -1,5 +1,5 @@
-import { mastered, reviewOrder } from './progress.mjs?v=2.1.0-recent';
-import { launchLabel } from './library.mjs';
+import { mastered, reviewOrder } from './progress.mjs?v=3.2.0';
+import { launchLabel } from './library.mjs?v=3.2.0';
 
 export const syllabus = [
   ['Foundations','Learn the language of anatomy. Identify body regions and explore the major cavities.','#58c7bb'],
@@ -11,29 +11,30 @@ export const syllabus = [
 ];
 
 export function summarize(items) {
-  const sum = field => items.reduce((n,item) => n + item[field],0);
+  const sum = field => items.reduce((n,item) => n + (item[field] ?? 0),0);
   const total = sum('total'), learned = sum('learned');
-  return {total, learned, missed:sum('missed'), percent:total ? Math.floor(100*learned/total) : 0};
+  return {total, learned, practiced:sum('practiced'), missed:sum('missed'), percent:total ? Math.floor(100*learned/total) : 0};
 }
 
 export function activity(quiz, store) {
   const data = store.enabled() ? store.get(quiz.id) : {stats:{}};
   const saved = data.session ?? (store.enabled() && store.getLegacySession(quiz.id));
-  const session = launchLabel(saved)==='Resume' ? saved : null;
+  const session = [saved, data.reviewSession].filter(s=>launchLabel(s)==='Resume')
+    .sort((a,b)=>(b.updatedAt ?? 0)-(a.updatedAt ?? 0))[0] ?? null;
   const stats = Object.values(data.stats);
   const learned = stats.filter(mastered).length;
   const misses = reviewOrder(data.stats).map(id=>data.stats[id]);
   const status = session ? 'In progress' : misses.length ? 'Needs review' :
     learned === quiz.total ? 'Mastered' : stats.length ? 'Practiced' : 'Not started';
   const time = Math.max(session ? (Number.isFinite(session.updatedAt) ? session.updatedAt : 1) : 0,...stats.map(s=>s.lastAnswered));
-  return {...quiz,session,learned,misses,missed:misses.length,status,time};
+  return {...quiz,session,practiced:stats.length,learned,misses,missed:misses.length,status,time};
 }
 
 export function recommend(units) {
-  const latest = units.flatMap(u=>u.items).sort((a,b)=>b.time-a.time)[0];
+  const latest = units.flatMap(u=>u.items).sort((a,b)=>Number(!!b.session)-Number(!!a.session) || b.time-a.time)[0];
   if (!latest.time) return {unit:units[0],quiz:units[0].items[0],action:'Start learning'};
   const unit = units.find(u=>u.items.includes(latest));
-  if (latest.session) return {unit,quiz:latest,action:'Resume quiz'};
+  if (latest.session) return {unit,quiz:latest,action:latest.session.review?'Resume review':'Resume quiz'};
   const next = unit.items.find(q=>!q.time);
   if (next) return {unit,quiz:next,action:'Start next quiz'};
   if (unit.missed) return {unit,action:'Review missed'};

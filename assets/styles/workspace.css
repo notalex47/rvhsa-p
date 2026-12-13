@@ -123,3 +123,17 @@ summary { cursor:pointer; font-weight:700; color:var(--blue-dark) }
   #quizScreen .nav-row,#quizScreen .question-actions { scroll-margin-bottom:14px }
   #nextButton { scroll-margin-bottom:14px }
 }
+
+.study-saved[role=alert] { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--text); background:var(--surface) }
+#saveWarning { position:sticky; top:0; z-index:10 }
+#menuScreen > .study-button { margin-block:10px }
+#nextButton { scroll-margin-bottom:14px }
+@media(max-width:550px) {
+  .diagram-tools::after { content:"Zoom + or expand for detail"; color:var(--muted); font-size:.75rem; flex-basis:100%; text-align:center }
+  .diagram-column .diagram-tools { row-gap:2px }
+  #quizScreen .answers.compact, #quizScreen #choices.compact { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #quizScreen .compact .answer-button { gap:5px; padding:6px; min-height:48px }
+  #quizScreen .compact .answer-button.correct::after { content:"✓" }
+  #quizScreen .compact .answer-button.wrong::after { content:"✕" }
+  .mobile-jump { min-height:44px }
+}
