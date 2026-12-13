@@ -217,7 +217,12 @@ function navigate() {
   toggleDrawer(false);
   filter();
   scrollTo(0,0);
-  if (location.hash.startsWith('#version-')) get(location.hash.slice(1))?.scrollIntoView();
+  if (location.hash.startsWith('#version-')) {
+    const entry = get(location.hash.slice(1));
+    const archive = entry?.closest('.patch-history');
+    if (archive) archive.open = true;
+    entry?.scrollIntoView();
+  }
 }
 sidebar.addEventListener('click', e => {
   const link = e.target.closest('a[href^="#"]');
