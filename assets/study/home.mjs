@@ -1,7 +1,7 @@
 import { accuracy, study } from './progress.mjs?v=3.2.0';
 import { studyElement as el } from './ui.mjs?v=3.2.0';
 import { matchesQuiz, normalize, launchLabel } from './library.mjs?v=3.2.0';
-import { syllabus, activity, summarize, recommend } from "./course.mjs";
+import { syllabus, activity, summarize, recommend } from './course.mjs?v=3.2.0-1';
 
 const get = id => document.getElementById(id);
 const search = get('quizSearch');
@@ -26,7 +26,7 @@ async function addStructureTerms(quiz) {
   const [folder, variant] = quiz.id.split('/');
   const file = ['skeletal-system-quiz', 'muscular-system-3d-quiz', 'long-bone-quiz'].includes(folder)
     ? 'core.mjs' : 'data.mjs';
-  const url = new URL(`../../${folder}/${file}?v=2.1.0`, import.meta.url);
+  const url = new URL(`../../${folder}/${file}?v=3.2.0`, import.meta.url);
   const data = await import(url.href);
   const questions = variant ? data.QUIZZES[variant].questions : (data.QUIZ?.questions ?? data.QUESTIONS);
   const names = questions.flatMap(question => [question.answer, ...(question.aliases ?? [])]);
@@ -94,10 +94,11 @@ function art(u) {
   return `<div class="plate" style="--accent:${u.color}"><img src="assets/units/${u.id}.svg" alt=""></div>`;
 }
 function row(q) {
+  const size = q.session?.deck.length ?? q.total;
   const label = q.session ? (q.session.review ? 'Resume review' : 'Resume quiz') : q.time ? 'Practice again' : 'Start';
   return `<article class="lesson">
     <img src="${q.card.querySelector('img').getAttribute('src')}" alt="">
-    <div><h3>${q.title}</h3><small>${q.total} questions · ${q.title.includes('3D')?'3D model':'Diagram'} · ${q.status}</small></div>
+    <div><h3>${q.title}</h3><small>${size} ${size === 1 ? 'question' : 'questions'} · ${q.title.includes('3D')?'3D model':'Diagram'} · ${q.status}</small></div>
     <a href="${q.href}${launch(q.session)}" class="go">${label} →</a>
     <a href="${q.href}">Choose mode</a></article>`;
 }
