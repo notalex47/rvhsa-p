@@ -1,7 +1,7 @@
 import { accuracy, study } from './progress.mjs?v=3.2.0';
 import { studyElement as el } from './ui.mjs?v=3.2.0';
 import { matchesQuiz, normalize, launchLabel } from './library.mjs?v=3.2.0';
-import { syllabus, activity, summarize, recommend } from './course.mjs?v=3.2.0-1';
+import { syllabus, activity, summarize, recommend } from './course.mjs?v=3.3.0';
 
 const get = id => document.getElementById(id);
 const search = get('quizSearch');
@@ -17,6 +17,8 @@ const quizzes = Array.from(document.querySelectorAll('.quiz-card'), card => {
   return {
     card, href, total:Number(card.dataset.count), id: href.slice(0,-1), unit: card.dataset.unit,
     title: card.querySelector('h3').textContent,
+    format: card.dataset.format,
+    optionsLabel: card.querySelector('.choose').textContent,
     terms: normalize(card.textContent + ' ' + card.dataset.description)
   };
 });
@@ -31,10 +33,11 @@ async function addStructureTerms(quiz) {
   const questions = variant ? data.QUIZZES[variant].questions : (data.QUIZ?.questions ?? data.QUESTIONS);
   const names = questions.flatMap(question => [question.answer, ...(question.aliases ?? [])]);
   quiz.names = names.map(normalize);
-  quiz.terms += ' ' + normalize(names.join(' '));
+  quiz.terms += ' ' + normalize(names.join(' ') + (quiz.format
+    ? ' ' + questions.map(question => question.label).join(' ') : ''));
 }
 
-let units;
+let groups;
 function filter() {
   const query = normalize(search.value);
   const hash = query ? '#quiz-library' : location.hash || '#home';
@@ -98,34 +101,43 @@ function row(q) {
   const label = q.session ? (q.session.review ? 'Resume review' : 'Resume quiz') : q.time ? 'Practice again' : 'Start';
   return `<article class="lesson">
     <img src="${q.card.querySelector('img').getAttribute('src')}" alt="">
-    <div><h3>${q.title}</h3><small>${size} ${size === 1 ? 'question' : 'questions'} · ${q.title.includes('3D')?'3D model':'Diagram'} · ${q.status}</small></div>
+    <div><h3>${q.title}</h3><small>${size} ${size === 1 ? 'question' : 'questions'} · ${q.format ?? (q.title.includes('3D')?'3D model':'Diagram')} · ${q.status}</small></div>
     <a href="${q.href}${launch(q.session)}" class="go">${label} →</a>
-    <a href="${q.href}">Choose mode</a></article>`;
+    <a href="${q.href}">${q.optionsLabel}</a></article>`;
 }
-const reviewLink = u => `<a class="review-link" href="#review-${u.id}">Review missed structures (${u.missed}) →</a>`;
+const reviewLink = u => `<a class="review-link" href="#review-${u.id}">Review missed ${u.number ? 'structures' : 'questions'} (${u.missed}) →</a>`;
 
 function renderCourse(dash,hash) {
-  const unit = units.find(u=>hash==='#unit-'+u.id);
-  const all = summarize(units);
+  const unit = groups.find(u=>hash===u.href);
+  const all = summarize(groups);
   const back = '<a href="#home">← Course overview</a>';
-  const cards = units.map(u=>`<a class="chapter" href="#unit-${u.id}">${art(u)}
-    <div class="content"><span class="label">Unit 0${u.id} · ${u.items.length} ${u.items.length===1?'quiz':'quizzes'}</span>
-    <h3>${u.name} <span>→</span></h3><small>${u.total} structures</small>${meter(u)}</div></a>`).join('');
   if (unit) {
+    if (!unit.number) {
+      const [quiz] = unit.items;
+      const label = quiz.session?.review ? 'Resume review' : launchLabel(quiz.session);
+      dash.innerHTML = `${back}<section class="feature"><div>
+        <h2>${unit.name}</h2><p>${unit.description}</p>
+        <small>${unit.total} questions · Multiple choice</small>${meter(unit)}
+        <a class="go" href="${quiz.href}${launch(quiz.session)}">${label} →</a>
+        <a href="${quiz.href}">${quiz.optionsLabel}</a></div></section>
+        ${unit.missed ? reviewLink(unit) : ''}`;
+      return;
+    }
+    const following = groups[groups.indexOf(unit) + 1];
     const headings = {0:'Muscle organization',3:'Microscopic anatomy',5:'Applied anatomy'};
     dash.innerHTML = `${back}<section class="feature"><div><span class="label">Unit 0${unit.id}</span>
       <h2>${unit.name}</h2><p>${unit.description}</p>
       <small>${unit.items.length} ${unit.items.length===1?'quiz':'quizzes'} · ${unit.total} structures</small>${meter(unit)}</div>${art(unit)}</section>
       ${unit.items.map((q,i)=>(unit.id===4 && headings[i] ? '<h2>'+headings[i]+'</h2>' : '')+row(q)).join('')}
       ${unit.missed ? reviewLink(unit):''}
-      ${units[unit.id] ? `<a class="next-unit" href="#unit-${unit.id+1}">Next unit · ${units[unit.id].name} →</a>`:''}`;
+      ${following ? `<a class="next-unit" href="${following.href}">${following.number ? 'Next unit · ' : ''}${following.name} →</a>`:''}`;
     return;
   }
   if (hash.startsWith('#review')) {
-    const groups = units.filter(u=>u.missed && (hash==='#review'||hash==='#review-'+u.id));
-    dash.innerHTML = `${back}<h2>Review missed structures</h2><p>Master each structure with at least two correct answers and 75% accuracy.</p>`;
-    if (!groups.length) dash.append(el('p',study.enabled()?'No structures need review here.':'Enable progress saving in Settings to build a review list.'));
-    for (const u of groups) {
+    const missedGroups = groups.filter(u=>u.missed && (hash==='#review'||hash==='#review-'+u.id));
+    dash.innerHTML = `${back}<h2>Review missed</h2><p>Master each item with at least two correct answers and 75% accuracy.</p>`;
+    if (!missedGroups.length) dash.append(el('p',study.enabled()?'No items need review here.':'Enable progress saving in Settings to build a review list.'));
+    for (const u of missedGroups) {
       dash.append(el('h3',u.name));
       for (const q of u.items.filter(q=>q.missed)) {
         const group = el('details','','study-review-group');
@@ -143,38 +155,43 @@ function renderCourse(dash,hash) {
     return;
   }
   if (hash==='#progress') {
-    const recent = units.flatMap(u=>u.items).filter(q=>q.time).sort((a,b)=>b.time-a.time);
+    const recent = groups.flatMap(u=>u.items).filter(q=>q.time).sort((a,b)=>b.time-a.time);
     dash.innerHTML = `${back}<h2>My progress</h2>
-      <p>Master a structure with at least two correct answers and 75% accuracy.</p><p> <a href="#review">${all.missed} to review</a></p>${meter(all)}
+      <p>Master an item with at least two correct answers and 75% accuracy.</p><p> <a href="#review">${all.missed} to review</a></p>${meter(all)}
       ${recent.length?'':study.enabled()?'<p>Start a quiz to see your progress here.</p>':'<p>Enable progress saving in Settings to track your practice.</p>'}
-      ${units.map(u=>`<a class="lesson" href="#unit-${u.id}">${u.name}${meter(u)}</a>`).join('')}
+      ${groups.map(u=>`<a class="lesson" href="${u.href}">${u.name}${meter(u)}</a>`).join('')}
       ${recent.length?'<h2>Recently practiced</h2>'+recent.slice(0,3).map(row).join(''):''}`;
     return;
   }
-  const {unit:u,quiz,action} = recommend(units);
+  const cards = groups.filter(u=>u.number).map(u=>`<a class="chapter" href="${u.href}">${art(u)}
+    <div class="content"><span class="label">Unit 0${u.id} · ${u.items.length} ${u.items.length===1?'quiz':'quizzes'}</span>
+    <h3>${u.name} <span>→</span></h3><small>${u.total} structures</small>${meter(u)}</div></a>`).join('');
+  const {unit:u,quiz,action} = recommend(groups);
   const first = action==='Start learning';
-  const target = quiz ? quiz.href+launch(quiz.session) : u.missed && action==='Review missed' ? '#review-'+u.id : '#unit-'+u.id;
+  const target = quiz ? quiz.href+launch(quiz.session) : u.missed && action==='Review missed' ? '#review-'+u.id : u.href;
   const caption = first ? 'Start your anatomy journey' : quiz?.session ? 'Pick up where you left off' : 'Keep the momentum going';
   const detail = quiz && !first ? quiz.title + (quiz.session ? ' · Question '+(quiz.session.index+1)+' of '+quiz.session.deck.length : '') : u.description;
   dash.innerHTML = `<section class="feature"><div><span class="label">${caption}</span>
-    <h2>Unit ${u.id} · ${u.name}</h2><p>${detail}</p>${first?'':meter(u)}
+    <h2>${u.number ? 'Unit '+u.id+' · ' : ''}${u.name}</h2><p>${detail}</p>${first?'':meter(u)}
     <a class="go" href="${target}">${action} →</a>
-    ${target.startsWith('#unit')?'':`<a href="#unit-${u.id}">View unit</a>`}</div>${art(u)}</section>
+    ${target === u.href ? '' : `<a href="${u.href}">${u.number ? 'View unit' : 'View Final Review'}</a>`}</div>${u.number ? art(u) : ''}</section>
     <h2>Course units</h2><div class="chapters">${cards}</div>`;
 }
 
 function refresh() {
-  units = syllabus.map(([name,description,color],index)=>{
-    const id=index+1;
-    const items=quizzes.filter(q=>Number(q.unit)===id).map(q=>activity(q,study));
+  groups = [...syllabus, ['Final Review','Practice the topics from all five units on the final review guide.']].map(([name,description,color], index)=>{
+    const number = index < syllabus.length ? index + 1 : null;
+    const id = number ?? 'final-review';
+    const href = number ? '#unit-' + id : '#final-review';
+    const items=quizzes.filter(q=>q.unit===String(id)).map(q=>activity(q,study));
     const totals=summarize(items);
-    const link=links.find(a=>a.hash==='#unit-'+id);
-    link.querySelector('small').textContent=totals.percent===100?'✓':items.some(q=>q.time)?totals.percent+'%':'0'+id;
+    const link=links.find(a=>a.hash===href);
+    if (number) link.querySelector('small').textContent=totals.percent===100?'✓':items.some(q=>q.time)?totals.percent+'%':'0'+id;
     link.setAttribute('aria-label',name+' · '+totals.percent+'% mastery');
-    return {id,name,description,color,items,...totals};
+    return {id,number,href,name,description,color,items,...totals};
   });
-  get('missedCount').textContent=summarize(units).missed;
-  for (const {card,session,title,learned,total,time,href} of units.flatMap(u=>u.items)) {
+  get('missedCount').textContent=summarize(groups).missed;
+  for (const {card,session,title,learned,total,time,href} of groups.flatMap(u=>u.items)) {
     const button=card.querySelector('.quiz-link');
     button.href=href+launch(session);
     const labelText=session?.review?'Resume review':launchLabel(session);
