@@ -39,8 +39,9 @@ export function recommend(units) {
   if (next) return {unit,quiz:next,action:'Start next quiz'};
   if (unit.missed) return {unit,action:'Review missed'};
   const following = units[units.indexOf(unit)+1];
-  if (following) return {unit:following,action:'Explore next unit'};
+  if (following) return {unit:following,action:following.id === 'final-review' ? 'Explore Final Review' : 'Explore next unit'};
   const review = units.find(u=>u.missed);
   if (review) return {unit:review,action:'Review missed'};
-  return {unit:units.reduce((a,b)=>a.percent<=b.percent?a:b),action:'Revisit unit'};
+  const revisit = units.reduce((a,b)=>a.percent<=b.percent?a:b);
+  return {unit:revisit,action:revisit.id === 'final-review' ? 'Revisit Final Review' : 'Revisit unit'};
 }

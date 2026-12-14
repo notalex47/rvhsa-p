@@ -139,6 +139,7 @@ h1 small { display:block; font-size:.78rem; letter-spacing:.02em; color:var(--mu
 .chapter:hover { border-color:var(--carolina) }
 .chapter:hover img { transform:scale(1.06) }
 .feature { display:grid; grid-template-columns:1.6fr 1fr; align-items:center; background:linear-gradient(105deg,var(--surface),var(--blue-soft)); margin:14px 0 22px }
+.feature:has(>div:only-child) { grid-template-columns:1fr }
 .feature>div:first-child { padding:24px clamp(18px,3vw,48px) }
 #dashboard .feature h2 { margin:8px 0; font-size:clamp(1.6rem,2.45vw,2.5rem) }
 .feature p { margin:6px 0 16px; max-width:52ch; color:var(--muted); font-size:.94rem }

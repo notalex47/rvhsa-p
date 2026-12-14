@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const baseURL = process.env.SITE_URL || 'http://127.0.0.1:3100/';
+const finalReview = 'final-review-quiz/';
 
 async function completeQuiz({path, mode}) {
   const [folder, variant] = path.split('/');
@@ -16,6 +17,14 @@ async function completeQuiz({path, mode}) {
     if (index !== i) throw Error('Wrong question on ' + path);
     const {answer} = questions.find(q=>q.id === deck[i]);
     if (mode === 'mc') {
+      const figure = get('quizFigure');
+      if (figure && !figure.hidden) {
+        await get('diagramImage').decode();
+        await new Promise(requestAnimationFrame);
+        if (get('figureImage').hidden || !get('diagramMarker').getBoundingClientRect().width) {
+          throw Error('Missing final review diagram for ' + deck[i]);
+        }
+      }
       const buttons = [...document.querySelectorAll('#choices button, #mcAnswers button')];
       if (buttons.length !== 4) throw Error('Missing choices');
       buttons.find(b=>(b.dataset.answer ?? b.dataset.choice) === answer).click();
@@ -39,11 +48,11 @@ async function recovery(browser) {
   const quiz='limbic-system-quiz/';
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rvhs-study-v1:quiz:limbic-system-quiz')));
   // Simulate a returning browser with the previous dashboard files cached.
-  await page.route('**/study/home.mjs?v=3.2.0', route=>route.abort());
-  await page.route('**/study/course.mjs', route=>route.abort());
+  await page.route('**/study/home.mjs?v=3.2.0-1', route=>route.abort());
+  await page.route('**/study/course.mjs?v=3.2.0-1', route=>route.abort());
   await page.goto('#progress');
   const counts = () => page.locator('#dashboard .meter small').allTextContents();
-  const empty = [245,49,19,54,77,20,26].map(n=>'0/'+n+' practiced · 0 mastered');
+  const empty = [317,49,19,54,77,20,26,72].map(n=>'0/'+n+' practiced · 0 mastered');
   assert.deepEqual(await counts(),empty);
   await page.goto(quiz+'?study=start');
   const other=await context.newPage();
@@ -56,7 +65,7 @@ async function recovery(browser) {
   await other.close();
   await page.goto('#progress');
   const partial = [...empty];
-  partial[0] = '1/245 practiced · 0 mastered';
+  partial[0] = '1/317 practiced · 0 mastered';
   partial[2] = '1/19 practiced · 0 mastered';
   assert.deepEqual(await counts(),partial);
   await page.goto('#review');
@@ -103,6 +112,64 @@ async function recovery(browser) {
   console.log('Recovery checks passed');
 }
 
+async function checkFinalReview(browser) {
+  const context = await browser.newContext({baseURL,viewport:{width:320,height:700},hasTouch:true,isMobile:true});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error=>errors.push(error.message));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('rvhs-study-v1:quiz:final-review-quiz')));
+  await page.goto('#unit-6');
+  await page.click('#drawer');
+  const finalTab = page.locator('#sidebar a[href="#final-review"]');
+  assert.equal(await finalTab.evaluate(link=>link.previousElementSibling.hash),'#unit-6');
+  await finalTab.click();
+  await page.waitForSelector('#sidebar a[href="#final-review"][aria-current="page"]', {state:'attached'});
+  assert.match(await page.innerText('#dashboard'),/Final Review.*72 questions/s);
+  await page.click('#dashboard a.go');
+  await page.waitForSelector('#mcAnswers button:enabled');
+  const full = (await saved()).session;
+  const correct = await page.evaluate(async id => {
+    const { QUESTIONS } = await import('/final-review-quiz/data.mjs');
+    return QUESTIONS.find(question => question.id === id).answer;
+  },full.deck[0]);
+  await page.keyboard.press(String(full.choices.findIndex(choice=>choice!==correct)+1));
+  await page.waitForSelector('#feedback.wrong');
+  const answered = (await saved()).session;
+  assert.equal(answered.answers.length,1);
+  assert.equal(answered.answers[0].correct,false);
+  assert.equal(await page.locator('#mcAnswers .correct').getAttribute('data-choice'),correct);
+
+  await page.reload();
+  await page.click('#resumeFullButton');
+  assert.equal(await page.locator('#questionCount').innerText(),'Question 1 of 72');
+  assert.deepEqual(await page.locator('#mcAnswers button').evaluateAll(buttons=>buttons.map(button=>button.dataset.choice)), full.choices);
+  assert.equal(await page.isEnabled('#nextButton'),true);
+  await page.goto('#review');
+  await page.click('.study-review-group summary');
+  await page.click('.study-review-group a');
+  await page.click('#startReviewButton');
+  assert.deepEqual((await saved()).reviewSession.deck,[full.deck[0]]);
+  await page.waitForSelector('#mcAnswers button:enabled');
+  const correctButton = page.locator('#mcAnswers button').filter({hasText:correct});
+  await correctButton.click();
+  await page.click('#nextButton');
+  assert.equal(await page.innerText('#rawScore'),'1 of 1 correct');
+  assert.equal((await saved()).reviewSession,null);
+  assert.deepEqual((await saved()).session,answered);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
+
+  await page.goto('#progress');
+  assert.match(await page.innerText('#dashboard'),/1\/72 practiced · 0 mastered/);
+  await page.goto('#version-3-3-0');
+  await page.waitForSelector('#version-3-3-0:visible');
+  assert.match(await page.innerText('#version-3-3-0'),/Final Review/);
+  await page.goto('#version-2-1-0');
+  await page.waitForSelector('.patch-history[open] #version-2-1-0');
+  assert.deepEqual(errors,[]);
+  await context.close();
+  console.log('Final Review navigation, keyboard, and recovery checks passed');
+}
+
 async function check(browser) {
   const context = await browser.newContext({baseURL, viewport:{width:1024,height:600}});
   const page = await context.newPage();
@@ -120,12 +187,13 @@ async function check(browser) {
   for (const path of paths) {
     await page.goto(path);
     await page.waitForSelector('#mcModeButton:enabled');
-    for (const mode of ['mc','free']) count += await page.evaluate(completeQuiz,{path,mode});
+    const modes = path === finalReview ? ['mc'] : ['mc','free'];
+    for (const mode of modes) count += await page.evaluate(completeQuiz,{path,mode});
     console.log(path,count);
   }
-  assert.equal(count,490);
+  assert.equal(count,562);
   await page.goto('#progress');
-  assert.match(await page.innerText('#dashboard'),/245\/245 practiced · 245 mastered/);
+  assert.match(await page.innerText('#dashboard'),/317\/317 practiced · 245 mastered/);
   await page.evaluate(()=>localStorage.clear());
   for (const path of ['skeletal-system-quiz/','muscular-system-3d-quiz/']) {
       await page.goto(path);
@@ -153,5 +221,5 @@ async function check(browser) {
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--enable-unsafe-swiftshader']});
-  try { await recovery(browser); await check(browser); } finally { await browser.close(); }
+  try { await recovery(browser); await check(browser); await checkFinalReview(browser); } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

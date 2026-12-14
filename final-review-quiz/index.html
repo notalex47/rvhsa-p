@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13294b">
+  <title>Anatomy &amp; Physiology Final Review</title>
+  <script src="../assets/study/theme.js?v=3.2.0"></script>
+  <link rel="stylesheet" href="../assets/diagram-quiz/style.css?v=3.2.0">
+  <link rel="stylesheet" href="../assets/styles/site.css?v=3.2.0">
+  <link rel="stylesheet" href="../assets/styles/quiz-interactions.css?v=3.2.0">
+  <link rel="stylesheet" href="../assets/study/style.css?v=3.2.0">
+  <link rel="stylesheet" href="../assets/styles/theme.css?v=3.2.0">
+  <link rel="stylesheet" href="../assets/styles/workspace.css?v=3.2.0">
+  <link rel="stylesheet" href="style.css?v=3.3.0">
+  <script type="module" src="../assets/study/settings.mjs?v=3.2.0"></script>
+  <script type="module" src="app.mjs?v=3.3.0"></script>
+</head>
+<body class="final-review-quiz" data-study-quiz="final-review-quiz">
+  <header class="site-header">
+    <div class="quiz-header">
+      <nav class="quiz-header-nav" aria-label="Quiz navigation">
+        <a class="quiz-brand" href="../">RVHS Anatomy &amp; Physiology</a>
+        <span class="quiz-breadcrumb">Course review</span>
+        <a class="all-quizzes-link" href="../#final-review">← Library</a>
+      </nav>
+      <div class="quiz-heading-row">
+        <div class="quiz-heading"><h1>Anatomy &amp; Physiology Final Review</h1></div>
+        <div id="scoreChip" class="score-chip" aria-label="Current score" hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="menuScreen" class="card menu-card" aria-labelledby="menuTitle">
+      <h2 id="menuTitle" tabindex="-1">Final Review</h2>
+      <p class="muted"><span id="quizSize"></span> multiple-choice questions covering Foundations and the nervous, skeletal, muscular, digestive, and cardiovascular systems.</p>
+      <div class="study-saved" id="savedFull" hidden>
+        <p id="savedFullSummary"></p>
+        <button id="resumeFullButton" class="study-button" type="button">Resume full quiz</button>
+      </div>
+      <button id="mcModeButton" class="rounded-button next-button" type="button">Start full quiz</button>
+      <div class="study-saved" id="reviewPanel" hidden>
+        <p id="reviewSummary"></p>
+        <button id="resumeReviewButton" class="study-button" type="button" hidden>Resume review</button>
+        <button id="startReviewButton" class="study-button" type="button">Start missed-question review</button>
+      </div>
+    </section>
+
+    <section id="quizScreen" aria-labelledby="questionTitle" hidden>
+      <div class="quiz-meta">
+        <span id="questionCount"></span>
+        <span id="topicLabel"></span>
+        <span id="roundLabel" class="mode-label">Multiple choice</span>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+      <h2 id="questionTitle" tabindex="-1"></h2>
+      <div class="question-layout">
+        <figure id="quizFigure" hidden>
+          <div id="figureImage">
+            <img id="diagramImage" alt="">
+            <svg id="diagramMarker" aria-hidden="true">
+              <path id="markerHalo"></path>
+              <path id="markerLine"></path>
+            </svg>
+          </div>
+          <figcaption id="figureStatus" role="status" hidden></figcaption>
+          <button id="retryFigure" class="study-button" type="button" hidden>Retry diagram</button>
+        </figure>
+        <div class="answer-panel">
+          <div id="mcAnswers" class="answers" aria-label="Answer choices"></div>
+          <p id="feedback" class="feedback" role="status"></p>
+          <p id="structureBlurb" aria-live="polite"></p>
+          <div class="nav-row">
+            <button id="skipButton" class="rounded-button" type="button">I don’t know</button>
+            <button id="changeModeButton" class="rounded-button" type="button">Quiz options</button>
+            <button id="nextButton" class="rounded-button next-button" type="button" disabled>Next question</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsScreen" class="card results-card" aria-labelledby="resultsTitle" hidden>
+      <h2 id="resultsTitle" tabindex="-1">Quiz Complete</h2>
+      <div id="percentScore" class="score-big"></div>
+      <p id="rawScore"></p>
+      <div class="results-actions">
+        <button id="practiceMissedButton" class="rounded-button practice-missed" type="button">Practice missed questions</button>
+        <button id="playAgainButton" class="rounded-button play-again" type="button">Shuffle &amp; play again</button>
+        <button id="resultsModeButton" class="rounded-button" type="button">Quiz options</button>
+        <a class="quiz-library-action" href="../#final-review">Return to Final Review</a>
+      </div>
+      <div id="missedList" class="study-misses"></div>
+    </section>
+  </main>
+</body>
+</html>

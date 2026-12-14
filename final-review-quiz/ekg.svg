@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="250" viewBox="0 0 640 250">
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0H0v10" fill="none" stroke="#f4d8d7"/>
+    </pattern>
+    <pattern id="major" width="50" height="50" patternUnits="userSpaceOnUse">
+      <rect width="50" height="50" fill="url(#minor)"/>
+      <path d="M50 0H0v50" fill="none" stroke="#e9afad"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="250" fill="#fff9f8"/>
+  <rect width="640" height="250" fill="url(#major)"/>
+  <path d="M10 154H90
+    C105 154 109 134 127 134S150 154 167 154H219
+    L235 161 256 56 274 190 291 154H344
+    C368 154 382 117 407 117C436 117 446 154 481 154H630"
+    fill="none" stroke="#13294b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
