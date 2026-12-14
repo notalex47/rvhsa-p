@@ -82,6 +82,8 @@ GitHub history supplies the three previously missing dates and corrects five dat
 - Practice with digestive and heart diagrams, trace blood flow, and identify the P wave, QRS complex, and T wave on an EKG.
 - Read an explanation after each answer, pick up a saved quiz, and retry missed questions.
 
+**GitHub record:** [PR #34](https://github.com/notalex47/rvhsa-p/pull/34).
+
 ### 3.2.0 · December 12, 2026 · Practice & Review
 
 **Context:** Keep full quizzes and missed-item reviews separate so students can switch between them without losing their place.
